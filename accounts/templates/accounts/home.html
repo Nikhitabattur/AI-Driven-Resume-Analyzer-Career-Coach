@@ -1,0 +1,215 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Welcome - Job Portal{% endblock %}
+
+{% block content %}
+    <style>
+        .hero-section {
+            text-align: center;
+            padding: 60px 40px;
+        }
+
+        .hero-title {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin: 50px 0;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-align: center;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .feature-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .feature-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .feature-employer {
+            border-top: 4px solid #28a745;
+        }
+
+        .feature-candidate {
+            border-top: 4px solid #007bff;
+        }
+
+        .cta-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 50px 40px;
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+            margin-top: 50px;
+        }
+
+        .cta-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .cta-description {
+            font-size: 18px;
+            margin-bottom: 30px;
+            opacity: 0.95;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .cta-buttons .btn {
+            width: auto;
+            padding: 15px 40px;
+            font-size: 16px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .auth-container {
+            max-width: 1000px;
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 36px;
+            }
+
+            .hero-subtitle {
+                font-size: 18px;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+            }
+
+            .cta-buttons .btn {
+                width: 100%;
+            }
+        }
+    </style>
+
+    <div class="hero-section">
+        <h1 class="hero-title">Welcome to Job Portal</h1>
+        <p class="hero-subtitle">
+            Your gateway to finding the perfect job or the ideal candidate.<br>
+            Connect with opportunities and talent in one place.
+        </p>
+    </div>
+
+    <div class="features-grid">
+        <!-- Employer Feature -->
+        <div class="feature-card feature-employer">
+            <div class="feature-icon">💼</div>
+            <h3 class="feature-title">For Employers</h3>
+            <p class="feature-description">
+                Post job listings, manage applications, and find the perfect candidates for your team.
+            </p>
+            <a href="{% url 'accounts:register_employer' %}" class="btn btn-employer">Register as Employer</a>
+        </div>
+
+        <!-- Candidate Feature -->
+        <div class="feature-card feature-candidate">
+            <div class="feature-icon">🚀</div>
+            <h3 class="feature-title">For Candidates</h3>
+            <p class="feature-description">
+                Browse job opportunities, submit applications, and track your career progress.
+            </p>
+            <a href="{% url 'accounts:register_candidate' %}" class="btn btn-candidate">Register as Candidate</a>
+        </div>
+    </div>
+
+    <!-- Additional Features -->
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">🔍</div>
+            <h3 class="feature-title">Smart Search</h3>
+            <p class="feature-description">
+                Advanced search tools to help you find the perfect match.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3 class="feature-title">Easy Management</h3>
+            <p class="feature-description">
+                Intuitive dashboards to track applications and candidates.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3 class="feature-title">Secure Platform</h3>
+            <p class="feature-description">
+                Your data is safe with our secure authentication system.
+            </p>
+        </div>
+    </div>
+
+    <!-- Call to Action -->
+    <div class="cta-section">
+        <h2 class="cta-title">Ready to Get Started?</h2>
+        <p class="cta-description">
+            Join thousands of employers and candidates already using Job Portal
+        </p>
+        <div class="cta-buttons">
+            {% if user.is_authenticated %}
+                <a href="{% url 'accounts:dashboard' %}" class="btn" style="background: white; color: #667eea;">Go to Dashboard</a>
+            {% else %}
+                <a href="{% url 'accounts:register_employer' %}" class="btn" style="background: white; color: #28a745;">Register as Employer</a>
+                <a href="{% url 'accounts:register_candidate' %}" class="btn" style="background: white; color: #007bff;">Register as Candidate</a>
+                <a href="{% url 'accounts:login' %}" class="btn" style="background: rgba(255,255,255,0.2); color: white; border: 2px solid white;">Sign In</a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if not user.is_authenticated %}
+        <div style="text-align: center; margin-top: 40px; padding: 30px; background: #f8f9fa; border-radius: 10px;">
+            <h3 style="margin-bottom: 15px; color: #333;">Already have an account?</h3>
+            <a href="{% url 'accounts:login' %}" class="btn" style="width: auto; padding: 12px 40px;">Login Here</a>
+        </div>
+    {% endif %}
+{% endblock %}

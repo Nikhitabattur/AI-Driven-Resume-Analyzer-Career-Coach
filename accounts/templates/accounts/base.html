@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Job Portal{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'accounts/css/styles.css' %}">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="{% url 'accounts:home' %}" class="navbar-brand">Job Portal</a>
+
+            {% if user.is_authenticated %}
+                <ul class="navbar-nav">
+                    <li class="navbar-user-info">
+                        <span class="navbar-username">{{ user.username }}</span>
+                    </li>
+                    {% if user.role == 'employer' %}
+                        <li><a href="{% url 'accounts:employer_dashboard' %}">Dashboard</a></li>
+                        <li><a href="{% url 'accounts:job_list' %}">My Jobs</a></li>
+                        <li><a href="{% url 'accounts:view_applications' %}">Applications</a></li>
+                    {% elif user.role == 'candidate' %}
+                        <li><a href="{% url 'accounts:candidate_dashboard' %}">Dashboard</a></li>
+                        <li><a href="{% url 'accounts:job_list' %}">Browse Jobs</a></li>
+                        <li><a href="{% url 'accounts:my_applications' %}">My Applications</a></li>
+                    {% endif %}
+                    <li><a href="{% url 'accounts:profile_detail' %}">My Profile</a></li>
+                    <li><a href="{% url 'accounts:analytics_dashboard' %}">Analytics</a></li>
+                    <li>
+                        <form method="post" action="{% url 'accounts:logout' %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" style="background: none; border: none; color: #555; font-weight: 500; padding: 8px 16px; border-radius: 5px; cursor: pointer; transition: all 0.3s;" onmouseover="this.style.background='#f0f0f0'; this.style.color='#667eea'" onmouseout="this.style.background='none'; this.style.color='#555'">Logout</button>
+                        </form>
+                    </li>
+                </ul>
+            {% else %}
+                <ul class="navbar-nav">
+                    <li><a href="{% url 'accounts:login' %}">Login</a></li>
+                    <li><a href="{% url 'accounts:register_employer' %}">Register as Employer</a></li>
+                    <li><a href="{% url 'accounts:register_candidate' %}">Register as Candidate</a></li>
+                </ul>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="auth-container {% block container_class %}{% endblock %}">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 Job Portal. All rights reserved.</p>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,229 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}ATS Analysis - Job Portal{% endblock %}
+
+{% block container_class %}dashboard-container{% endblock %}
+
+{% block content %}
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+        <div>
+            <h1>ATS Score Analyzer</h1>
+            <p class="subtitle">Analyze your resume against industry standards</p>
+        </div>
+        <a href="{% url 'accounts:profile_detail' %}" class="btn btn-secondary" style="width: auto; padding: 12px 24px;">← Back to Profile</a>
+    </div>
+
+    <!-- Role Selection -->
+    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 25px;">
+        <h3 style="color: #333; margin-bottom: 20px;">Select Target Role</h3>
+        <form method="post" id="roleForm" style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+            {% csrf_token %}
+            <div style="flex: 1; min-width: 250px;">
+                <select name="target_role" id="roleSelect" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; background: white; cursor: pointer;">
+                    <option value="">-- Select a Job Role --</option>
+                    {% if user_profile and user_profile.target_role %}
+                        <option value="{{ user_profile.target_role }}" {% if selected_role == user_profile.target_role %}selected{% endif %}>{{ user_profile.target_role }} (Your Target)</option>
+                    {% endif %}
+                    {% for role in available_roles %}
+                        <option value="{{ role }}" {% if selected_role == role %}selected{% endif %}>{{ role }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-candidate" id="analyzeBtn" style="padding: 12px 30px;">Analyze My Resume</button>
+        </form>
+        {% if user_profile and user_profile.target_role %}
+        <p style="color: #666; font-size: 13px; margin-top: 10px;">💡 Your profile target role is set to: <strong>{{ user_profile.target_role }}</strong></p>
+        {% endif %}
+    </div>
+
+    {% if analysis %}
+    <!-- ATS Score Display -->
+    <div style="background: white; padding: 40px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 25px; text-align: center;">
+        <h2 style="color: #333; margin-bottom: 10px;">{{ analysis.role_title }}</h2>
+        <p style="color: #666; margin-bottom: 30px;">Your ATS Score for this role</p>
+
+        <div style="display: inline-block; position: relative;">
+            <div style="width: 200px; height: 200px; border-radius: 50%; background: conic-gradient(
+                {% if analysis.ats_score >= 80 %}#28a745{% elif analysis.ats_score >= 60 %}#ffc107{% else %}#dc3545{% endif %} {{ analysis.ats_score }}%,
+                #e0e0e0 {{ analysis.ats_score }}%
+            ); display: flex; align-items: center; justify-content: center;">
+                <div style="width: 160px; height: 160px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; flex-direction: column;">
+                    <span style="font-size: 48px; font-weight: 700; color: {% if analysis.ats_score >= 80 %}#28a745{% elif analysis.ats_score >= 60 %}#ffc107{% else %}#dc3545{% endif %};">{{ analysis.ats_score }}</span>
+                    <span style="font-size: 16px; color: #666;">out of 100</span>
+                </div>
+            </div>
+        </div>
+
+        <p style="margin-top: 25px; font-size: 18px; color: {% if analysis.ats_score >= 80 %}#28a745{% elif analysis.ats_score >= 60 %}#856404{% else %}#dc3545{% endif %}; font-weight: 600;">
+            {% if analysis.ats_score >= 80 %}
+                🎉 Excellent! Your resume is well-optimized for this role.
+            {% elif analysis.ats_score >= 60 %}
+                👍 Good progress! Focus on the missing skills below.
+            {% else %}
+                ⚠️ Your resume needs improvement for this role.
+            {% endif %}
+        </p>
+    </div>
+
+    <!-- Score Breakdown -->
+    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 25px;">
+        <h3 style="color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #667eea;">Score Breakdown</h3>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+            <!-- Skills Match -->
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="color: #666; font-size: 14px; font-weight: 600;">Required Skills</span>
+                    <span style="color: #333; font-weight: 700;">{{ analysis.total_matched_skills }}/{{ analysis.total_required_skills }}</span>
+                </div>
+                <div style="background: #e0e0e0; height: 10px; border-radius: 5px; overflow: hidden;">
+                    <div style="background: #667eea; height: 100%; width: {{ analysis.skill_match_score|floatformat:2 }}%; transition: width 0.5s;"></div>
+                </div>
+                <p style="color: #666; font-size: 12px; margin-top: 8px; margin-bottom: 0;">Weight: 60%</p>
+            </div>
+
+            <!-- Optional Skills -->
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="color: #666; font-size: 14px; font-weight: 600;">Optional Skills</span>
+                    <span style="color: #333; font-weight: 700;">{{ analysis.optional_matched_skills|length }}/{{ analysis.total_optional_skills }}</span>
+                </div>
+                <div style="background: #e0e0e0; height: 10px; border-radius: 5px; overflow: hidden;">
+                    <div style="background: #28a745; height: 100%; width: {{ analysis.optional_skill_bonus|floatformat:2 }}%; transition: width 0.5s;"></div>
+                </div>
+                <p style="color: #666; font-size: 12px; margin-top: 8px; margin-bottom: 0;">Weight: 20%</p>
+            </div>
+
+            <!-- Experience -->
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="color: #666; font-size: 14px; font-weight: 600;">Experience</span>
+                    <span style="color: #333; font-weight: 700;">{{ analysis.years_of_experience|default:0 }} yrs</span>
+                </div>
+                <div style="background: #e0e0e0; height: 10px; border-radius: 5px; overflow: hidden;">
+                    <div style="background: #ffc107; height: 100%; width: {{ analysis.experience_score_component|floatformat:2 }}%; transition: width 0.5s;"></div>
+                </div>
+                <p style="color: #666; font-size: 12px; margin-top: 8px; margin-bottom: 0;">Required: {{ analysis.min_required_experience }}+ yrs • Weight: 20%</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Matched Skills -->
+    {% if analysis.matched_skills %}
+    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 25px;">
+        <h3 style="color: #28a745; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #28a745;">✅ Matched Required Skills</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            {% for skill in analysis.matched_skills %}
+            <span style="background: #d4edda; color: #155724; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 500; border: 1px solid #c3e6cb;">{{ skill|title }}</span>
+            {% endfor %}
+        </div>
+        <p style="color: #666; font-size: 13px; margin-top: 15px;">Great job! You have {{ analysis.total_matched_skills }} out of {{ analysis.total_required_skills }} required skills.</p>
+    </div>
+    {% endif %}
+
+    <!-- Missing Skills -->
+    {% if analysis.missing_skills %}
+    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 25px;">
+        <h3 style="color: #dc3545; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #dc3545;">❌ Missing Required Skills</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            {% for skill in analysis.missing_skills %}
+            <span style="background: #f8d7da; color: #721c24; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 500; border: 1px solid #f5c6cb;">{{ skill|title }}</span>
+            {% endfor %}
+        </div>
+        <p style="color: #666; font-size: 13px; margin-top: 15px;">You're missing {{ analysis.missing_skills|length }} required skill(s) for this role.</p>
+    </div>
+    {% endif %}
+
+    <!-- Optional Skills -->
+    {% if analysis.optional_matched_skills %}
+    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 25px;">
+        <h3 style="color: #17a2b8; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #17a2b8;">⭐ Optional Skills You Have</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            {% for skill in analysis.optional_matched_skills %}
+            <span style="background: #d1ecf1; color: #0c5460; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 500; border: 1px solid #bee5eb;">{{ skill|title }}</span>
+            {% endfor %}
+        </div>
+        <p style="color: #666; font-size: 13px; margin-top: 15px;">These optional skills make you stand out from other candidates!</p>
+    </div>
+    {% endif %}
+
+    <!-- Suggestions -->
+    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 25px;">
+        <h3 style="color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #667eea;">💡 Suggestions to Improve</h3>
+        <div style="display: grid; gap: 15px;">
+            {% for suggestion in analysis.suggestions %}
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #667eea; display: flex; gap: 12px; align-items: start;">
+                <span style="font-size: 20px;">📌</span>
+                <p style="color: #555; margin: 0; flex: 1;">{{ suggestion }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% elif not available_roles %}
+    <!-- No roles available -->
+    <div style="background: #fff3cd; padding: 40px; border-radius: 10px; text-align: center; border-left: 4px solid #ffc107;">
+        <div style="font-size: 48px; margin-bottom: 20px;">📋</div>
+        <h3 style="color: #856404; margin-bottom: 10px;">No Job Roles Available</h3>
+        <p style="color: #856404;">Please run the management command to seed job role templates:</p>
+        <code style="background: #f8f9fa; padding: 10px 15px; border-radius: 5px; display: inline-block; margin-top: 15px;">python manage.py seed_job_roles</code>
+    </div>
+    {% endif %}
+
+    <!-- Recent Analyses -->
+    {% if recent_analyses %}
+    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 25px;">
+        <h3 style="color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #667eea;">📊 Your Recent Analyses</h3>
+        <div style="display: grid; gap: 15px;">
+            {% for item in recent_analyses %}
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                <div>
+                    <h4 style="color: #333; margin-bottom: 5px;">{{ item.role_title }}</h4>
+                    <p style="color: #666; font-size: 13px; margin: 0;">Analyzed: {{ item.analyzed_at|date:"F d, Y - H:i" }}</p>
+                </div>
+                <div style="text-align: right;">
+                    <span style="font-size: 32px; font-weight: 700; color: {% if item.ats_score >= 80 %}#28a745{% elif item.ats_score >= 60 %}#ffc107{% else %}#dc3545{% endif %};">{{ item.ats_score }}</span>
+                    <p style="color: #666; font-size: 12px; margin: 0;">ATS Score</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    'use strict';
+
+    const roleForm = document.getElementById('roleForm');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const roleSelect = document.getElementById('roleSelect');
+
+    if (roleForm && analyzeBtn) {
+        roleForm.addEventListener('submit', function() {
+            // Check if a role is selected BEFORE preventing default
+            if (!roleSelect.value || roleSelect.value === '') {
+                alert('Please select a job role to analyze.');
+                return false; // Prevent form submission
+            }
+
+            // Show loading state
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = '⏳ Analyzing...';
+            analyzeBtn.style.opacity = '0.6';
+            // Let the form submit naturally
+        });
+    }
+
+    // Auto-select role if set in profile
+    {% if user_profile and user_profile.target_role and not selected_role %}
+        if (roleSelect) {
+            roleSelect.value = '{{ user_profile.target_role }}';
+        }
+    {% endif %}
+
+})();
+</script>
+{% endblock %}

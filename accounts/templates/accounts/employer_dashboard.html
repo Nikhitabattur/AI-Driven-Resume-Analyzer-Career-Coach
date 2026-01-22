@@ -1,0 +1,239 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Employer Dashboard - Job Portal{% endblock %}
+
+{% block container_class %}dashboard-container{% endblock %}
+
+{% block content %}
+    <!-- <h1>Employer Dashboard</h1>
+    <p class="subtitle">Welcome back, {{ user.username }}! Manage your job postings and candidates.</p> -->
+
+    <!-- User Information Card -->
+    <!-- <div class="user-info-card">
+        <div class="user-info-row">
+            <span class="user-info-label">Username</span>
+            <span class="user-info-value">{{ user.username }}</span>
+        </div>
+        <div class="user-info-row">
+            <span class="user-info-label">Email</span>
+            <span class="user-info-value">{{ user.email|default:"Not provided" }}</span>
+        </div>
+        <div class="user-info-row">
+            <span class="user-info-label">Company Name</span>
+            <span class="user-info-value">{{ user.first_name|default:"Not provided" }} {{ user.last_name|default:"" }}</span>
+        </div>
+        <div class="user-info-row">
+            <span class="user-info-label">Role</span>
+            <span class="user-info-value">
+                <span class="role-badge role-employer">Employer</span>
+            </span>
+        </div>
+        <div class="user-info-row">
+            <span class="user-info-label">Account Status</span>
+            <span class="user-info-value" style="color: #28a745; font-weight: 600;">Active</span>
+        </div>
+    </div> -->
+
+    <!-- Welcome Section -->
+    <div class="dashboard-content">
+        <div class="dashboard-welcome">Welcome, Employer!</div>
+        <p class="dashboard-description">
+            Access all your employer tools and manage your hiring process from one central location.
+        </p>
+        <div class="dashboard-status status-employer">
+            Your employer account is active and ready to use.
+        </div>
+    </div>
+
+    <!-- Job Management -->
+    <div style="background: #f8f9fa; padding: 30px; border-radius: 10px; margin-bottom: 25px;">
+        <h3 style="margin-bottom: 20px; color: #333; font-size: 22px;">💼 Job Management</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+            <a href="{% url 'accounts:create_job' %}" style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #28a745; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-decoration: none; display: block; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.1)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 5px rgba(0,0,0,0.05)'">
+                <h4 style="color: #28a745; margin-bottom: 8px; font-size: 16px;">➕ Post New Job</h4>
+                <p style="color: #666; font-size: 13px; margin: 0;">Create job listing</p>
+            </a>
+            <a href="{% url 'accounts:job_list' %}" style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #20c997; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-decoration: none; display: block; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.1)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 5px rgba(0,0,0,0.05)'">
+                <h4 style="color: #20c997; margin-bottom: 8px; font-size: 16px;">📋 Manage Jobs</h4>
+                <p style="color: #666; font-size: 13px; margin: 0;">Edit/close listings</p>
+            </a>
+            <a href="/admin/accounts/job/" style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #17a2b8; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-decoration: none; display: block; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.1)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 5px rgba(0,0,0,0.05)'">
+                <h4 style="color: #17a2b8; margin-bottom: 8px; font-size: 16px;">⚙️ Job Admin</h4>
+                <p style="color: #666; font-size: 13px; margin: 0;">Full admin access</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- Application Management -->
+    <div style="background: #f8f9fa; padding: 30px; border-radius: 10px; margin-bottom: 25px;">
+        <h3 style="margin-bottom: 20px; color: #333; font-size: 22px;">📁 Application Management</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+            <a href="{% url 'accounts:view_applications' %}" style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #ffc107; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-decoration: none; display: block; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.1)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 5px rgba(0,0,0,0.05)'">
+                <h4 style="color: #ffc107; margin-bottom: 8px; font-size: 16px;">📥 All Applications</h4>
+                <p style="color: #666; font-size: 13px; margin: 0;">Review all candidates</p>
+            </a>
+            <a href="/admin/accounts/jobapplication/" style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #fd7e14; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-decoration: none; display: block; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.1)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 5px rgba(0,0,0,0.05)'">
+                <h4 style="color: #fd7e14; margin-bottom: 8px; font-size: 16px;">⚙️ App Admin</h4>
+                <p style="color: #666; font-size: 13px; margin: 0;">Manage applications</p>
+            </a>
+            <a href="/admin/accounts/userprofile/" style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #6f42c1; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-decoration: none; display: block; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.1)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 5px rgba(0,0,0,0.05)'">
+                <h4 style="color: #6f42c1; margin-bottom: 8px; font-size: 16px;">👥 Candidate Profiles</h4>
+                <p style="color: #666; font-size: 13px; margin: 0;">View all profiles</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- System Administration -->
+    <div style="background: #f8f9fa; padding: 30px; border-radius: 10px; margin-bottom: 25px;">
+        <h3 style="margin-bottom: 20px; color: #333; font-size: 22px;">🛡️ System Administration</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+            <a href="/admin/" style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #dc3545; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-decoration: none; display: block; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.1)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 5px rgba(0,0,0,0.05)'">
+                <h4 style="color: #dc3545; margin-bottom: 8px; font-size: 16px;">🔧 Django Admin</h4>
+                <p style="color: #666; font-size: 13px; margin: 0;">Full system control</p>
+            </a>
+            <a href="/admin/accounts/user/" style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #e83e8c; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-decoration: none; display: block; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.1)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 5px rgba(0,0,0,0.05)'">
+                <h4 style="color: #e83e8c; margin-bottom: 8px; font-size: 16px;">👤 Manage Users</h4>
+                <p style="color: #666; font-size: 13px; margin: 0;">User administration</p>
+            </a>
+            <a href="/admin/accounts/jobroleskilltemplate/" style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #007bff; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-decoration: none; display: block; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.1)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 5px rgba(0,0,0,0.05)'">
+                <h4 style="color: #007bff; margin-bottom: 8px; font-size: 16px;">📝 Job Templates</h4>
+                <p style="color: #666; font-size: 13px; margin: 0;">Manage skill templates</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div style="background: #f8f9fa; padding: 30px; border-radius: 10px; margin-bottom: 25px;">
+        <h3 style="margin-bottom: 20px; color: #333; font-size: 22px;">Your Statistics</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px;">
+            <div style="background: white; padding: 20px; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                <div style="font-size: 36px; font-weight: 700; color: #28a745; margin-bottom: 5px;">{{ active_jobs }}</div>
+                <div style="color: #666; font-size: 13px;">Active Jobs</div>
+            </div>
+            <div style="background: white; padding: 20px; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                <div style="font-size: 36px; font-weight: 700; color: #20c997; margin-bottom: 5px;">{{ total_applications }}</div>
+                <div style="color: #666; font-size: 13px;">Total Applications</div>
+            </div>
+            <div style="background: white; padding: 20px; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                <div style="font-size: 36px; font-weight: 700; color: #28a745; margin-bottom: 5px;">{{ pending_reviews }}</div>
+                <div style="color: #666; font-size: 13px;">Pending Reviews</div>
+            </div>
+            <div style="background: white; padding: 20px; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                <div style="font-size: 36px; font-weight: 700; color: #20c997; margin-bottom: 5px;">{{ hired_candidates }}</div>
+                <div style="color: #666; font-size: 13px;">Hired Candidates</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div style="background: #f8f9fa; padding: 30px; border-radius: 10px; margin-bottom: 25px;">
+        <h3 style="margin-bottom: 20px; color: #333; font-size: 22px;">⚡ Recent Applications</h3>
+        {% if recent_activities %}
+        <div style="display: grid; gap: 15px;">
+            {% for activity in recent_activities %}
+            <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 15px; border-left: 4px solid #28a745;">
+                <div style="font-size: 32px;">💼</div>
+                <div style="flex: 1;">
+                    <h4 style="margin: 0 0 5px 0; color: #333; font-size: 16px;">{{ activity.title }}</h4>
+                    <p style="margin: 0 0 5px 0; color: #666; font-size: 14px;">
+                        Applied to: {{ activity.company }}
+                    </p>
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <span style="background: {% if activity.status == 'Pending' %}#fff3cd{% elif activity.status == 'Accepted' %}#d4edda{% elif activity.status == 'Rejected' %}#f8d7da{% else %}#e3f2fd{% endif %}; color: {% if activity.status == 'Pending' %}#856404{% elif activity.status == 'Accepted' %}#155724{% elif activity.status == 'Rejected' %}#721c24{% else %}#0d47a1{% endif %}; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;">
+                            {{ activity.status }}
+                        </span>
+                        <span style="color: #999; font-size: 12px;">
+                            {{ activity.date|timesince }} ago
+                        </span>
+                        <a href="{% url 'accounts:job_detail' activity.job_id %}" style="color: #28a745; font-size: 13px; text-decoration: none; font-weight: 500;">View Job →</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="background: white; padding: 20px; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+            <p style="color: #999; font-size: 14px; margin: 0;">No applications yet. Post jobs to start receiving applications!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Toggle Profile Details Button -->
+    <!-- <button type="button" class="btn btn-toggle" id="toggleProfileBtn">Show Profile Details</button> -->
+
+    <!-- Expandable Profile Details -->
+    <!-- <div class="profile-details" id="profileDetails">
+        <h3 style="margin-bottom: 20px; color: #333;">Complete Profile Information</h3>
+
+        <div class="profile-detail-item">
+            <span class="profile-label">Username</span>
+            <span class="profile-value">{{ user.username }}</span>
+        </div>
+        <div class="profile-detail-item">
+            <span class="profile-label">Email</span>
+            <span class="profile-value">{{ user.email|default:"Not provided" }}</span>
+        </div>
+        <div class="profile-detail-item">
+            <span class="profile-label">First Name</span>
+            <span class="profile-value">{{ user.first_name|default:"Not provided" }}</span>
+        </div>
+        <div class="profile-detail-item">
+            <span class="profile-label">Last Name</span>
+            <span class="profile-value">{{ user.last_name|default:"Not provided" }}</span>
+        </div>
+        <div class="profile-detail-item">
+            <span class="profile-label">Role</span>
+            <span class="profile-value">Employer</span>
+        </div>
+        <div class="profile-detail-item">
+            <span class="profile-label">Account Active</span>
+            <span class="profile-value">{% if user.is_active %}Yes{% else %}No{% endif %}</span>
+        </div>
+        <div class="profile-detail-item">
+            <span class="profile-label">Staff Status</span>
+            <span class="profile-value">{% if user.is_staff %}Yes{% else %}No{% endif %}</span>
+        </div>
+        <div class="profile-detail-item">
+            <span class="profile-label">Date Joined</span>
+            <span class="profile-value">{{ user.date_joined|date:"F d, Y" }}</span>
+        </div>
+        <div class="profile-detail-item">
+            <span class="profile-label">Last Login</span>
+            <span class="profile-value">{{ user.last_login|date:"F d, Y - H:i" }}</span>
+        </div>
+    </div> -->
+
+    <!-- Logout Button -->
+    <!-- <div style="margin-top: 25px;">
+        <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary">Logout</button>
+        </form>
+    </div> -->
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    'use strict';
+
+    const toggleBtn = document.getElementById('toggleProfileBtn');
+    const profileDetails = document.getElementById('profileDetails');
+    let isExpanded = false;
+
+    // Toggle profile details visibility
+    toggleBtn.addEventListener('click', function() {
+        isExpanded = !isExpanded;
+
+        if (isExpanded) {
+            profileDetails.classList.add('expanded');
+            toggleBtn.textContent = 'Show Less';
+        } else {
+            profileDetails.classList.remove('expanded');
+            toggleBtn.textContent = 'Show Profile Details';
+        }
+    });
+
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,202 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Employer Registration - Job Portal{% endblock %}
+
+{% block content %}
+    <h1>Employer Registration</h1>
+    <p class="subtitle">Create your employer account to start posting jobs</p>
+
+    {% if form.errors %}
+        <div class="alert alert-error fade-in">
+            <strong>Please correct the following errors:</strong>
+            <ul>
+                {% for field, errors in form.errors.items %}
+                    {% for error in errors %}
+                        <li>{{ field|title }}: {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'accounts:register_employer' %}" id="employerRegisterForm" novalidate>
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="id_username">Username *</label>
+            <input
+                type="text"
+                id="id_username"
+                name="username"
+                required
+                placeholder="Choose a unique username">
+            <small>Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="id_email">Email *</label>
+            <input
+                type="email"
+                id="id_email"
+                name="email"
+                required
+                placeholder="Enter your email address">
+            <small>Required. We'll send confirmation emails to this address.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="id_first_name">First Name</label>
+            <input
+                type="text"
+                id="id_first_name"
+                name="first_name"
+                placeholder="Enter your first name (optional)">
+            <small>Optional. Your first name.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="id_last_name">Last Name</label>
+            <input
+                type="text"
+                id="id_last_name"
+                name="last_name"
+                placeholder="Enter your last name (optional)">
+            <small>Optional. Your last name.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="id_password1">Password *</label>
+            <input
+                type="password"
+                id="id_password1"
+                name="password1"
+                required
+                placeholder="Create a strong password">
+            <small>Required. Minimum 8 characters. Use letters, numbers, and symbols.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="id_password2">Confirm Password *</label>
+            <input
+                type="password"
+                id="id_password2"
+                name="password2"
+                required
+                placeholder="Re-enter your password">
+            <small>Required. Must match the password above.</small>
+        </div>
+
+        <button type="submit" class="btn btn-employer">Register as Employer</button>
+    </form>
+
+    <div class="registration-links">
+        <p>Already have an account?</p>
+        <a href="{% url 'accounts:login' %}" class="btn">Sign In</a>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    'use strict';
+
+    const form = document.getElementById('employerRegisterForm');
+    const usernameInput = document.getElementById('id_username');
+    const emailInput = document.getElementById('id_email');
+    const password1Input = document.getElementById('id_password1');
+    const password2Input = document.getElementById('id_password2');
+
+    // Clear error styling on input
+    function clearErrorStyle(input) {
+        input.style.borderColor = '';
+    }
+
+    // Apply error styling
+    function applyErrorStyle(input) {
+        input.style.borderColor = '#dc3545';
+    }
+
+    // Add event listeners to clear errors on input
+    [usernameInput, emailInput, password1Input, password2Input].forEach(input => {
+        input.addEventListener('input', function() {
+            clearErrorStyle(this);
+        });
+    });
+
+    // Password match validation in real-time
+    password2Input.addEventListener('input', function() {
+        if (this.value && this.value !== password1Input.value) {
+            this.style.borderColor = '#dc3545';
+        } else if (this.value && this.value === password1Input.value) {
+            this.style.borderColor = '#28a745';
+        } else {
+            this.style.borderColor = '';
+        }
+    });
+
+    // Form validation handler
+    form.addEventListener('submit', function(e) {
+        let hasError = false;
+        let firstErrorField = null;
+
+        // Reset all error styles
+        [usernameInput, emailInput, password1Input, password2Input].forEach(clearErrorStyle);
+
+        // Validate required fields
+        const requiredFields = [
+            { input: usernameInput, name: 'Username' },
+            { input: emailInput, name: 'Email' },
+            { input: password1Input, name: 'Password' },
+            { input: password2Input, name: 'Confirm Password' }
+        ];
+
+        requiredFields.forEach(field => {
+            if (!field.input.value.trim()) {
+                applyErrorStyle(field.input);
+                if (!firstErrorField) firstErrorField = field.input;
+                hasError = true;
+            }
+        });
+
+        if (hasError) {
+            e.preventDefault();
+            alert('Please fill in all required fields.');
+            if (firstErrorField) firstErrorField.focus();
+            return false;
+        }
+
+        // Validate email format
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(emailInput.value.trim())) {
+            e.preventDefault();
+            applyErrorStyle(emailInput);
+            alert('Please enter a valid email address.');
+            emailInput.focus();
+            return false;
+        }
+
+        // Validate password length
+        if (password1Input.value.length < 8) {
+            e.preventDefault();
+            applyErrorStyle(password1Input);
+            alert('Password must be at least 8 characters long.');
+            password1Input.focus();
+            return false;
+        }
+
+        // Validate password match
+        if (password1Input.value !== password2Input.value) {
+            e.preventDefault();
+            applyErrorStyle(password2Input);
+            alert('Passwords do not match. Please try again.');
+            password2Input.focus();
+            return false;
+        }
+
+        // Form is valid, allow submission
+        return true;
+    });
+
+})();
+</script>
+{% endblock %}

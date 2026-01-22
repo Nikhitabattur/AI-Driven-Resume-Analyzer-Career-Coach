@@ -1,0 +1,20 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Logged Out - Job Portal{% endblock %}
+
+{% block content %}
+    <h1>Logged Out Successfully</h1>
+    <p class="subtitle">You have been safely logged out</p>
+
+    <div class="alert alert-success fade-in">
+        <strong>Success:</strong> You have been logged out successfully. Thank you for using Job Portal!
+    </div>
+
+    <p style="color: #666; margin-bottom: 20px; text-align: center;">
+        Would you like to log in again or create a new account?
+    </p>
+
+    <a href="{% url 'accounts:login' %}" class="btn" style="margin-bottom: 10px;">Log In Again</a>
+    <a href="{% url 'accounts:register_employer' %}" class="btn btn-employer" style="margin-bottom: 10px;">Register as Employer</a>
+    <a href="{% url 'accounts:register_candidate' %}" class="btn btn-candidate">Register as Candidate</a>
+{% endblock %}

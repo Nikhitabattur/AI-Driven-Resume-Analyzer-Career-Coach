@@ -1,0 +1,121 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Interview Questions - {{ interview_q.role_title }} - Job Portal{% endblock %}
+
+{% block container_class %}dashboard-container{% endblock %}
+
+{% block content %}
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+        <div>
+            <h1>📝 Interview Questions: {{ interview_q.role_title }}</h1>
+            <p class="subtitle">
+                {{ interview_q.get_question_type_display }} • {{ interview_q.get_difficulty_display }} • {{ interview_q.question_count }} Questions
+            </p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <a href="{% url 'accounts:my_interview_questions' %}" class="btn btn-secondary" style="width: auto; padding: 12px 24px;">← Back to My Questions</a>
+            <a href="{% url 'accounts:generate_interview_questions' %}" class="btn btn-candidate" style="width: auto; padding: 12px 24px;">+ Generate More</a>
+        </div>
+    </div>
+
+    <!-- Info Banner -->
+    <div style="background: #e8f5e9; padding: 20px; border-radius: 8px; margin-bottom: 25px; border-left: 4px solid #4caf50;">
+        <p style="color: #2e7d32; margin: 0; font-size: 14px;">
+            <strong>💡 Practice Tip:</strong> Read each question and practice your answer out loud. Time yourself (2-3 minutes per question) to simulate real interview conditions.
+        </p>
+    </div>
+
+    {% if interview_q.skills_focused %}
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+        <h3 style="color: #333; margin-bottom: 10px; font-size: 16px;">🎯 Skills Covered</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            {% for skill in interview_q.skills_focused|slice:":15" %}
+            <span style="background: #e3f2fd; color: #1976d2; padding: 6px 14px; border-radius: 15px; font-size: 13px; font-weight: 500;">{{ skill }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Questions by Difficulty -->
+    {% for difficulty_level, questions in questions_by_difficulty.items %}
+    {% if questions %}
+    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 25px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid {% if difficulty_level == 'easy' %}#4caf50{% elif difficulty_level == 'medium' %}#ff9800{% else %}#f44336{% endif %};">
+            <h3 style="color: #333; margin: 0;">
+                {% if difficulty_level == 'easy' %}🟢 Easy{% elif difficulty_level == 'medium' %}🟡 Medium{% else %}🔴 Hard{% endif %}
+                Questions
+            </h3>
+            <span style="background: {% if difficulty_level == 'easy' %}#e8f5e9{% elif difficulty_level == 'medium' %}#fff3e0{% else %}#ffebee{% endif %}; color: {% if difficulty_level == 'easy' %}#2e7d32{% elif difficulty_level == 'medium' %}#ef6c00{% else %}#c62828{% endif %}; padding: 6px 14px; border-radius: 15px; font-size: 13px; font-weight: 600;">
+                {{ questions|length }} Questions
+            </span>
+        </div>
+
+        <div style="display: grid; gap: 20px;">
+            {% for question in questions %}
+            <div class="question-card" style="background: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 4px solid {% if question.question_type == 'technical' %}#2196F3{% else %}#9c27b0{% endif %};">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+                    <span style="background: {% if question.question_type == 'technical' %}#e3f2fd; color: #1976d2{% else %}#f3e5f5; color: #7b1fa2{% endif %}; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 600; text-transform: uppercase;">
+                        {{ question.question_type }}
+                    </span>
+                    {% if question.suggested_topic %}
+                    <span style="background: #e0e0e0; color: #616161; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 600;">
+                        📚 {{ question.suggested_topic }}
+                    </span>
+                    {% endif %}
+                </div>
+
+                <h4 style="color: #212121; margin-bottom: 0; font-size: 16px; line-height: 1.6;">
+                    {{ question.question_text }}
+                </h4>
+
+                <div class="answer-hint" style="margin-top: 15px; padding: 12px; background: white; border-radius: 6px; font-size: 13px; color: #666; display: none;">
+                    <strong>💡 Talking Points:</strong>
+                    <ul style="margin: 8px 0 0 20px; padding: 0;">
+                        <li>Use the STAR method (Situation, Task, Action, Result)</li>
+                        <li>Be specific and provide examples from your experience</li>
+                        <li>Keep your answer concise (2-3 minutes)</li>
+                    </ul>
+                </div>
+
+                <button class="toggle-hint-btn" style="margin-top: 12px; background: none; border: 1px solid #e0e0e0; color: #666; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 12px; transition: all 0.3s;">
+                    Show Tips 💡
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+
+    <!-- Metadata -->
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; text-align: center; color: #666; font-size: 13px;">
+        <p style="margin: 0;">Generated on {{ interview_q.generated_at|date:"F d, Y - H:i" }}</p>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    'use strict';
+
+    // Add toggle functionality for question hints
+    const toggleButtons = document.querySelectorAll('.toggle-hint-btn');
+
+    toggleButtons.forEach(function(button) {
+        button.addEventListener('click', function() {
+            const questionCard = this.closest('.question-card');
+            const hint = questionCard.querySelector('.answer-hint');
+
+            if (hint.style.display === 'none' || !hint.style.display) {
+                hint.style.display = 'block';
+                this.textContent = 'Hide Tips ▲';
+            } else {
+                hint.style.display = 'none';
+                this.textContent = 'Show Tips 💡';
+            }
+        });
+    });
+
+})();
+</script>
+{% endblock %}

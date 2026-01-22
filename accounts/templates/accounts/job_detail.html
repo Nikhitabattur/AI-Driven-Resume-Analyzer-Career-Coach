@@ -1,0 +1,65 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}{{ job.title }} - Job Portal{% endblock %}
+
+{% block container_class %}dashboard-container{% endblock %}
+
+{% block content %}
+    <a href="{% url 'accounts:job_list' %}" style="color: #667eea; text-decoration: none; font-weight: 600; margin-bottom: 20px; display: inline-block;">← Back to Jobs</a>
+
+    <h1 style="margin-top: 10px;">{{ job.title }}</h1>
+    <p style="color: #667eea; font-weight: 600; font-size: 18px; margin-bottom: 20px;">{{ job.company_name }}</p>
+
+    <div class="user-info-card">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+            <div>
+                <small style="color: #888;">📍 Location</small>
+                <p style="font-weight: 600; margin: 5px 0 0 0;">{{ job.location }}</p>
+            </div>
+            {% if job.salary_min %}
+            <div>
+                <small style="color: #888;">💰 Salary Range</small>
+                <p style="font-weight: 600; margin: 5px 0 0 0;">${{ job.salary_min }}{% if job.salary_max %} - ${{ job.salary_max }}{% endif %}</p>
+            </div>
+            {% endif %}
+            <div>
+                <small style="color: #888;">📊 Status</small>
+                <p style="font-weight: 600; margin: 5px 0 0 0;">{{ job.status|title }}</p>
+            </div>
+            <div>
+                <small style="color: #888;">📅 Posted</small>
+                <p style="font-weight: 600; margin: 5px 0 0 0;">{{ job.created_at|date:"M d, Y" }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div style="background: #f8f9fa; padding: 30px; border-radius: 10px; margin-bottom: 25px;">
+        <h3 style="margin-bottom: 15px; color: #333;">Job Description</h3>
+        <p style="color: #666; line-height: 1.8; white-space: pre-wrap;">{{ job.description }}</p>
+    </div>
+
+    {% if job.requirements %}
+    <div style="background: #f8f9fa; padding: 30px; border-radius: 10px; margin-bottom: 25px;">
+        <h3 style="margin-bottom: 15px; color: #333;">Requirements</h3>
+        <p style="color: #666; line-height: 1.8; white-space: pre-wrap;">{{ job.requirements }}</p>
+    </div>
+    {% endif %}
+
+    {% if is_candidate %}
+        {% if has_applied %}
+            <div class="alert alert-success" style="text-align: center;">
+                <strong>✓ Applied</strong> You have already applied for this position.
+            </div>
+            <a href="{% url 'accounts:my_applications' %}" class="btn" style="width: auto; display: inline-block;">View My Applications</a>
+        {% else %}
+            <form method="post" action="{% url 'accounts:apply_job' job.id %}">
+                {% csrf_token %}
+                <a href="{% url 'accounts:apply_job' job.id %}" class="btn btn-candidate" style="width: auto; display: inline-block; padding: 15px 40px; font-size: 18px;">Apply for This Job</a>
+            </form>
+        {% endif %}
+    {% endif %}
+
+    {% if job.application_count > 0 %}
+        <p style="color: #666; text-align: center; margin-top: 20px;">{{ job.application_count }} people have applied for this job</p>
+    {% endif %}
+{% endblock %}

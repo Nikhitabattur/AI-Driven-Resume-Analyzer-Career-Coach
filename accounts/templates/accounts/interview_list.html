@@ -1,0 +1,56 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}My Interview Questions - Job Portal{% endblock %}
+
+{% block container_class %}dashboard-container{% endblock %}
+
+{% block content %}
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+        <div>
+            <h1>📋 My Interview Questions</h1>
+            <p class="subtitle">Review your generated interview question sets</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <a href="{% url 'accounts:generate_interview_questions' %}" class="btn btn-candidate" style="width: auto; padding: 12px 24px;">+ Generate New</a>
+            <a href="{% url 'accounts:profile_detail' %}" class="btn btn-secondary" style="width: auto; padding: 12px 24px;">← Back to Profile</a>
+        </div>
+    </div>
+
+    {% if question_sets %}
+    <div style="display: grid; gap: 20px;">
+        {% for qs in question_sets %}
+        <div style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #667eea; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+            <div style="flex: 1; min-width: 250px;">
+                <h3 style="color: #333; margin-bottom: 8px; font-size: 18px;">{{ qs.role_title }}</h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+                    <span style="background: {% if qs.question_type == 'technical' %}#e3f2fd{% elif qs.question_type == 'behavioral' %}#f3e5f5{% else %}#e8f5e9{% endif %}; color: {% if qs.question_type == 'technical' %}#1976d2{% elif qs.question_type == 'behavioral' %}#7b1fa2{% else %}#388e3c{% endif %}; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;">
+                        {{ qs.get_question_type_display }}
+                    </span>
+                    <span style="background: {% if qs.difficulty == 'easy' %}#c8e6c9{% elif qs.difficulty == 'medium' %}#ffe082{% elif qs.difficulty == 'hard' %}#ffccbc{% else %}#e1bee7{% endif %}; color: {% if qs.difficulty == 'easy' %}#2e7d32{% elif qs.difficulty == 'medium' %}#f57f17{% elif qs.difficulty == 'hard' %}#d84315{% else %}#6a1b9a{% endif %}; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;">
+                        {{ qs.get_difficulty_display }}
+                    </span>
+                </div>
+                <p style="color: #666; font-size: 13px; margin: 0;">
+                    📅 Generated: {{ qs.generated_at|date:"F d, Y - H:i" }}
+                </p>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 32px; font-weight: 700; color: #667eea;">{{ qs.question_count }}</div>
+                <p style="color: #666; font-size: 12px; margin: 0 0 10px 0;">Questions</p>
+                <a href="{% url 'accounts:interview_detail' interview_id=qs.id %}" class="btn btn-candidate" style="padding: 8px 20px; font-size: 14px; display: inline-block;">View Questions →</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div style="background: #f8f9fa; padding: 60px 40px; border-radius: 10px; text-align: center;">
+        <div style="font-size: 64px; margin-bottom: 20px;">📝</div>
+        <h3 style="color: #333; margin-bottom: 10px;">No Interview Questions Yet</h3>
+        <p style="color: #666; margin-bottom: 25px; font-size: 15px;">
+            Generate your first set of interview questions to practice for your next job interview!
+        </p>
+        <a href="{% url 'accounts:generate_interview_questions' %}" class="btn btn-candidate" style="padding: 14px 30px; font-size: 16px; display: inline-block;">Generate Questions Now</a>
+    </div>
+    {% endif %}
+{% endblock %}

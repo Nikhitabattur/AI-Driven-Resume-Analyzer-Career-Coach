@@ -1,0 +1,68 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}{{ action }} Job - Job Portal{% endblock %}
+
+{% block container_class %}dashboard-container{% endblock %}
+
+{% block content %}
+    <h1>{{ action }} Job Posting</h1>
+    <p class="subtitle">Fill in the details to {{ action|lower }} a new job posting</p>
+
+    <form method="post" style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        {% csrf_token %}
+
+        <div style="display: grid; gap: 20px;">
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">Job Title *</label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                    <div style="color: #dc3545; font-size: 13px; margin-top: 5px;">{{ form.title.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">Company Name *</label>
+                {{ form.company_name }}
+            </div>
+
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">Location *</label>
+                {{ form.location }}
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">Minimum Salary</label>
+                    {{ form.salary_min }}
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">Maximum Salary</label>
+                    {{ form.salary_max }}
+                </div>
+            </div>
+
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">Status *</label>
+                {{ form.status }}
+            </div>
+
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">Job Description *</label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                    <div style="color: #dc3545; font-size: 13px; margin-top: 5px;">{{ form.description.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">Requirements</label>
+                {{ form.requirements }}
+            </div>
+
+            <div style="display: flex; gap: 15px; margin-top: 10px;">
+                <button type="submit" class="btn btn-employer">{{ action }} Job</button>
+                <a href="{% url 'accounts:job_list' %}" class="btn btn-secondary" style="width: auto;">Cancel</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

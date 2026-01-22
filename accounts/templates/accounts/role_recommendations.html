@@ -1,0 +1,183 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Role Recommendations - Job Portal{% endblock %}
+
+{% block container_class %}dashboard-container{% endblock %}
+
+{% block content %}
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+        <div>
+            <h1>Recommended Job Roles</h1>
+            <p class="subtitle">Personalized recommendations based on your skills and experience</p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="{% url 'accounts:profile_detail' %}" class="btn btn-secondary" style="width: auto; padding: 12px 24px;">← Back to Profile</a>
+            <form method="post" action="{% url 'accounts:refresh_recommendations' %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-candidate" id="refreshBtn" style="padding: 12px 24px;">🔄 Refresh Recommendations</button>
+            </form>
+        </div>
+    </div>
+
+    {% if insights and recommendations %}
+    <!-- Insights Banner -->
+    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; border-radius: 10px; margin-bottom: 25px; color: white;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+            <div>
+                <h3 style="margin: 0 0 10px 0; font-size: 20px;">Based on your {{ total_skills }} skills</h3>
+                <p style="margin: 0; opacity: 0.9;">We found {{ insights.total_roles }} job roles that match your profile</p>
+            </div>
+            <div style="text-align: center;">
+                <div style="font-size: 48px; font-weight: 700;">{{ insights.best_match.match_score|floatformat:0 }}%</div>
+                <p style="margin: 0; opacity: 0.9;">Best Match: {{ insights.best_match.title }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 25px;">
+        <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+            <span style="font-weight: 600; color: #333;">Filter by Score:</span>
+            <a href="{% url 'accounts:recommend_roles' %}" style="padding: 8px 16px; border-radius: 5px; background: {% if min_score_filter is None %}#667eea; color: white{% else %}#e0e0e0; color: #333{% endif %}; text-decoration: none; font-size: 14px;">All</a>
+            <a href="{% url 'accounts:recommend_roles' %}?min_score=70" style="padding: 8px 16px; border-radius: 5px; background: {% if min_score_filter == 70.0 %}#667eea; color: white{% else %}#e0e0e0; color: #333{% endif %}; text-decoration: none; font-size: 14px;">70%+</a>
+            <a href="{% url 'accounts:recommend_roles' %}?min_score=80" style="padding: 8px 16px; border-radius: 5px; background: {% if min_score_filter == 80.0 %}#667eea; color: white{% else %}#e0e0e0; color: #333{% endif %}; text-decoration: none; font-size: 14px;">80%+</a>
+            <a href="{% url 'accounts:recommend_roles' %}?min_score=90" style="padding: 8px 16px; border-radius: 5px; background: {% if min_score_filter == 90.0 %}#667eea; color: white{% else %}#e0e0e0; color: #333{% endif %}; text-decoration: none; font-size: 14px;">90%+</a>
+        </div>
+    </div>
+
+    <!-- Recommendations List -->
+    {% if recommendations %}
+    <div style="display: grid; gap: 20px;">
+        {% for rec in recommendations %}
+        <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid {% if rec.match_score >= 80 %}#28a745{% elif rec.match_score >= 60 %}#ffc107{% else %}#dc3545{% endif %}; position: relative;">
+            <!-- Match Score Badge -->
+            <div style="position: absolute; top: 20px; right: 20px; text-align: center;">
+                <div style="font-size: 36px; font-weight: 700; color: {% if rec.match_score >= 80 %}#28a745{% elif rec.match_score >= 60 %}#ffc107{% else %}#dc3545{% endif %};">{{ rec.match_score|floatformat:0 }}%</div>
+                <p style="color: #666; font-size: 12px; margin: 0;">Match Score</p>
+            </div>
+
+            <!-- Role Title -->
+            <h3 style="color: #333; margin-bottom: 10px; padding-right: 100px; font-size: 22px;">{{ rec.title }}</h3>
+            {% if rec.description %}
+            <p style="color: #666; margin-bottom: 20px; padding-right: 100px;">{{ rec.description }}</p>
+            {% endif %}
+
+            <!-- Score Breakdown -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; padding-right: 100px;">
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                    <p style="color: #666; font-size: 12px; margin: 0 0 5px 0;">Skill Coverage</p>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="background: #e0e0e0; height: 8px; flex: 1; border-radius: 4px; overflow: hidden;">
+                            <div style="background: #667eea; height: 100%; width: {{ rec.skill_coverage|floatformat:2 }}%;"></div>
+                        </div>
+                        <span style="font-weight: 600; color: #333; font-size: 14px;">{{ rec.skill_coverage|floatformat:0 }}%</span>
+                    </div>
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                    <p style="color: #666; font-size: 12px; margin: 0 0 5px 0;">Experience Fit</p>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="background: #e0e0e0; height: 8px; flex: 1; border-radius: 4px; overflow: hidden;">
+                            <div style="background: #28a745; height: 100%; width: {{ rec.experience_fit|floatformat:2 }}%;"></div>
+                        </div>
+                        <span style="font-weight: 600; color: #333; font-size: 14px;">{{ rec.experience_fit|floatformat:0 }}%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Matched Skills -->
+            {% if rec.matched_required_skills %}
+            <div style="margin-bottom: 15px; padding-right: 100px;">
+                <p style="color: #28a745; font-weight: 600; font-size: 14px; margin-bottom: 10px;">✅ Matched Required Skills ({{ rec.total_matched_required }}/{{ rec.total_required_skills }})</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                    {% for skill in rec.matched_required_skills %}
+                    <span style="background: #d4edda; color: #155724; padding: 6px 12px; border-radius: 15px; font-size: 13px; border: 1px solid #c3e6cb;">{{ skill|title }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Missing Skills -->
+            {% if rec.missing_required_skills %}
+            <div style="margin-bottom: 15px; padding-right: 100px;">
+                <p style="color: #dc3545; font-weight: 600; font-size: 14px; margin-bottom: 10px;">❌ Missing Required Skills ({{ rec.missing_required_skills|length }}/{{ rec.total_required_skills }})</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                    {% for skill in rec.missing_required_skills %}
+                    <span style="background: #f8d7da; color: #721c24; padding: 6px 12px; border-radius: 15px; font-size: 13px; border: 1px solid #f5c6cb;">{{ skill|title }}</span>
+                    {% endfor %}
+                </div>
+                <p style="color: #666; font-size: 12px; margin-top: 8px;">💡 Learn these skills to increase your match score</p>
+            </div>
+            {% endif %}
+
+            <!-- Optional Skills -->
+            {% if rec.optional_matched_skills %}
+            <div style="padding-right: 100px;">
+                <p style="color: #17a2b8; font-weight: 600; font-size: 14px; margin-bottom: 10px;">⭐ Optional Skills You Have ({{ rec.total_matched_optional }}/{{ rec.total_optional_skills }})</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                    {% for skill in rec.optional_matched_skills %}
+                    <span style="background: #d1ecf1; color: #0c5460; padding: 6px 12px; border-radius: 15px; font-size: 13px; border: 1px solid #bee5eb;">{{ skill|title }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Action Button -->
+            <div style="margin-top: 20px; padding-right: 100px;">
+                <a href="{% url 'accounts:analyze_ats' %}?role={{ rec.title }}" class="btn btn-candidate" style="display: inline-block; width: auto; padding: 10px 20px; text-decoration: none; font-size: 14px;">View Full ATS Analysis</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- No Recommendations -->
+    <div style="background: #fff3cd; padding: 40px; border-radius: 10px; text-align: center; border-left: 4px solid #ffc107;">
+        <div style="font-size: 48px; margin-bottom: 20px;">😕</div>
+        <h3 style="color: #856404; margin-bottom: 10px;">No Recommendations Found</h3>
+        <p style="color: #856404; margin-bottom: 20px;">We couldn't find any job roles matching your skills and experience.</p>
+        <p style="color: #856404;">Try uploading a resume with more skills to get better recommendations.</p>
+    </div>
+    {% endif %}
+
+    {% elif not insights %}
+    <!-- No Resume Data -->
+    <div style="background: #fff3cd; padding: 40px; border-radius: 10px; text-align: center; border-left: 4px solid #ffc107;">
+        <div style="font-size: 48px; margin-bottom: 20px;">📄</div>
+        <h3 style="color: #856404; margin-bottom: 10px;">No Resume Data Found</h3>
+        <p style="color: #856404; margin-bottom: 20px;">Please upload a resume so we can recommend suitable job roles.</p>
+        <a href="{% url 'accounts:profile_edit' %}" class="btn btn-candidate" style="display: inline-block; width: auto; padding: 12px 24px;">Upload Resume</a>
+    </div>
+    {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    'use strict';
+
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', function() {
+            // Show loading state
+            refreshBtn.disabled = true;
+            refreshBtn.innerHTML = '⏳ Refreshing...';
+            refreshBtn.style.opacity = '0.6';
+        });
+    }
+
+    // Add animation to score bars on load
+    window.addEventListener('load', function() {
+        const scoreBars = document.querySelectorAll('[style*="width:"]');
+        scoreBars.forEach(bar => {
+            const width = bar.style.width;
+            bar.style.width = '0';
+            setTimeout(() => {
+                bar.style.transition = 'width 0.6s ease-out';
+                bar.style.width = width;
+            }, 100);
+        });
+    });
+
+})();
+</script>
+{% endblock %}

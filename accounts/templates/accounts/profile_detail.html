@@ -1,0 +1,145 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}My Profile - Job Portal{% endblock %}
+
+{% block container_class %}dashboard-container{% endblock %}
+
+{% block content %}
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+        <div>
+            <h1>My Profile</h1>
+            <p class="subtitle">Manage your professional information and resume</p>
+        </div>
+        <a href="{% url 'accounts:profile_edit' %}" class="btn btn-candidate" style="width: auto; padding: 12px 24px;">✏️ Edit Profile</a>
+    </div>
+
+    <!-- User Account Information -->
+    <div class="user-info-card" style="margin-bottom: 25px;">
+        <h3 style="margin-bottom: 15px; color: #333; font-size: 18px;">Account Information</h3>
+        <div class="user-info-row">
+            <span class="user-info-label">Username</span>
+            <span class="user-info-value">{{ user.username }}</span>
+        </div>
+        <div class="user-info-row">
+            <span class="user-info-label">Email</span>
+            <span class="user-info-value">{{ user.email|default:"Not provided" }}</span>
+        </div>
+        <div class="user-info-row">
+            <span class="user-info-label">Full Name</span>
+            <span class="user-info-value">{{ user.first_name|default:"Not provided" }} {{ user.last_name|default:"" }}</span>
+        </div>
+        <div class="user-info-row">
+            <span class="user-info-label">Role</span>
+            <span class="user-info-value">
+                <span class="role-badge {% if user.role == 'employer' %}role-employer{% else %}role-candidate{% endif %}">{{ user.role|title }}</span>
+            </span>
+        </div>
+        <div class="user-info-row">
+            <span class="user-info-label">Member Since</span>
+            <span class="user-info-value">{{ user.date_joined|date:"F d, Y" }}</span>
+        </div>
+    </div>
+
+    <!-- Personal Information -->
+    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 25px;">
+        <h3 style="color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #667eea;">Personal Information</h3>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+            <div>
+                <p style="color: #666; font-size: 13px; margin-bottom: 5px;">Phone Number</p>
+                <p style="color: #333; font-weight: 500; font-size: 16px;">{% if profile.phone %}{{ profile.phone }}{% else %}<span style="color: #999;">Not provided</span>{% endif %}</p>
+            </div>
+            <div>
+                <p style="color: #666; font-size: 13px; margin-bottom: 5px;">Location</p>
+                <p style="color: #333; font-weight: 500; font-size: 16px;">{% if profile.location %}{{ profile.location }}{% else %}<span style="color: #999;">Not provided</span>{% endif %}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Professional Information -->
+    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 25px;">
+        <h3 style="color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #667eea;">Professional Information</h3>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+            <div>
+                <p style="color: #666; font-size: 13px; margin-bottom: 5px;">Current Role</p>
+                <p style="color: #333; font-weight: 500; font-size: 16px;">{% if profile.current_role %}{{ profile.current_role }}{% else %}<span style="color: #999;">Not specified</span>{% endif %}</p>
+            </div>
+            <div>
+                <p style="color: #666; font-size: 13px; margin-bottom: 5px;">Target Role</p>
+                <p style="color: #333; font-weight: 500; font-size: 16px;">{% if profile.target_role %}{{ profile.target_role }}{% else %}<span style="color: #999;">Not specified</span>{% endif %}</p>
+            </div>
+            <div>
+                <p style="color: #666; font-size: 13px; margin-bottom: 5px;">Years of Experience</p>
+                <p style="color: #333; font-weight: 500; font-size: 16px;">{% if profile.years_of_experience %}{{ profile.years_of_experience }} years{% else %}<span style="color: #999;">Not specified</span>{% endif %}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Social Links -->
+    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 25px;">
+        <h3 style="color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #667eea;">Social Links</h3>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+            <div>
+                <p style="color: #666; font-size: 13px; margin-bottom: 5px;">LinkedIn</p>
+                {% if profile.linkedin_url %}
+                    <a href="{{ profile.linkedin_url }}" target="_blank" style="color: #007bff; text-decoration: none; font-weight: 500; display: flex; align-items: center; gap: 8px;">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                        </svg>
+                        View Profile
+                    </a>
+                {% else %}
+                    <p style="color: #999;">Not provided</p>
+                {% endif %}
+            </div>
+            <div>
+                <p style="color: #666; font-size: 13px; margin-bottom: 5px;">GitHub</p>
+                {% if profile.github_url %}
+                    <a href="{{ profile.github_url }}" target="_blank" style="color: #333; text-decoration: none; font-weight: 500; display: flex; align-items: center; gap: 8px;">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                        </svg>
+                        View Profile
+                    </a>
+                {% else %}
+                    <p style="color: #999;">Not provided</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Resume Section -->
+    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 25px;">
+        <h3 style="color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #667eea;">Resume</h3>
+
+        {% if profile.resume %}
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 4px solid #28a745;">
+                <p style="color: #28a745; font-weight: 600; font-size: 15px; margin-bottom: 10px;">✓ Resume Uploaded</p>
+                <p style="color: #666; font-size: 13px; margin-bottom: 15px;">Last updated: {{ profile.updated_at|date:"F d, Y" }}</p>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="{{ profile.resume.url }}" target="_blank" class="btn btn-candidate" style="display: inline-block; width: auto; padding: 10px 20px; text-decoration: none;">📄 View/Download Resume</a>
+                    <a href="{% url 'accounts:parsed_resume' %}" class="btn btn-secondary" style="display: inline-block; width: auto; padding: 10px 20px; text-decoration: none;">🔍 View Parsed Data</a>
+                    <a href="{% url 'accounts:analyze_ats' %}" class="btn btn-candidate" style="display: inline-block; width: auto; padding: 10px 20px; text-decoration: none;">📊 Analyze My Resume</a>
+                    <a href="{% url 'accounts:recommend_roles' %}" class="btn btn-candidate" style="display: inline-block; width: auto; padding: 10px 20px; text-decoration: none;">🎯 View Recommended Roles</a>
+                    <a href="{% url 'accounts:generate_interview_questions' %}" class="btn btn-secondary" style="display: inline-block; width: auto; padding: 10px 20px; text-decoration: none;">💡 Interview Practice</a>
+                </div>
+            </div>
+        {% else %}
+            <div style="background: #fff3cd; padding: 20px; border-radius: 8px; border-left: 4px solid #ffc107;">
+                <p style="color: #856404; font-weight: 600; font-size: 15px; margin-bottom: 10px;">⚠️ No Resume Uploaded</p>
+                <p style="color: #856404; font-size: 14px; margin-bottom: 15px;">Upload your resume to increase your chances of getting noticed by employers.</p>
+                <a href="{% url 'accounts:profile_edit' %}" class="btn btn-candidate" style="display: inline-block; width: auto; padding: 10px 20px; text-decoration: none;">Upload Resume</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Quick Stats -->
+    <div style="background: #f8f9fa; padding: 30px; border-radius: 10px;">
+        <h3 style="color: #333; margin-bottom: 20px;">Profile Completion</h3>
+        {% with completed_fields=0|add:profile.phone|add:profile.location|add:profile.current_role|add:profile.target_role|add:profile.years_of_experience|add:profile.linkedin_url|add:profile.github_url|add:profile.resume %}
+            <p style="color: #666;">Keep your profile updated to attract better opportunities!</p>
+        {% endwith %}
+    </div>
+{% endblock %}

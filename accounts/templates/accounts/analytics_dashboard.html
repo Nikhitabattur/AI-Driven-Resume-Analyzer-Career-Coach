@@ -1,0 +1,765 @@
+{% extends "accounts/base.html" %}
+
+
+{% block title %}Career Progress Analytics - Job Portal{% endblock %}
+
+{% block container_class %}dashboard-container{% endblock %}
+
+{% block content %}
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+        <div>
+            <h1>Career Progress Dashboard</h1>
+            <p class="subtitle">Track your growth and improve your career prospects</p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button id="refreshBtn" class="btn btn-secondary" style="padding: 12px 24px;">🔄 Refresh Data</button>
+            <a href="{% url 'accounts:profile_detail' %}" class="btn btn-secondary" style="width: auto; padding: 12px 24px;">← Back to Profile</a>
+        </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loadingIndicator" style="display: none; background: #f8f9fa; padding: 40px; border-radius: 10px; text-align: center; margin-bottom: 25px;">
+        <div style="font-size: 48px; margin-bottom: 20px;">⏳</div>
+        <p style="color: #666; font-size: 16px;">Loading your analytics data...</p>
+    </div>
+
+    <!-- Error Message -->
+    <div id="errorMessage" style="display: none; background: #f8d7da; padding: 40px; border-radius: 10px; text-align: center; margin-bottom: 25px; border-left: 4px solid #dc3545;">
+        <div style="font-size: 48px; margin-bottom: 20px;">⚠️</div>
+        <p style="color: #721c24; font-size: 16px; margin-bottom: 10px;">Unable to load analytics data</p>
+        <p id="errorDetails" style="color: #721c24; font-size: 14px; margin: 0;">Please try again later.</p>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div id="dashboardContent" style="display: none;">
+        {% if is_employer %}
+        <!-- EMPLOYER: Candidate Analytics Summary Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 25px;">
+            <!-- Total Candidates -->
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 25px; border-radius: 10px; color: white;">
+                <p style="margin: 0 0 10px 0; opacity: 0.9; font-size: 14px;">Total Candidates</p>
+                <div style="font-size: 36px; font-weight: 700;">{{ summary.total_candidates }}</div>
+                <p style="margin: 10px 0 0 0; opacity: 0.8; font-size: 11px;">Registered candidates</p>
+            </div>
+
+            <!-- Total Applications -->
+            <div style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); padding: 25px; border-radius: 10px; color: white;">
+                <p style="margin: 0 0 10px 0; opacity: 0.9; font-size: 14px;">Total Applications</p>
+                <div style="font-size: 36px; font-weight: 700;">{{ summary.total_applications }}</div>
+                <p style="margin: 10px 0 0 0; opacity: 0.8; font-size: 11px;">Applications received</p>
+            </div>
+
+            <!-- Pending Applications -->
+            <div style="background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%); padding: 25px; border-radius: 10px; color: white;">
+                <p style="margin: 0 0 10px 0; opacity: 0.9; font-size: 14px;">Pending Review</p>
+                <div style="font-size: 36px; font-weight: 700;">{{ summary.pending_applications }}</div>
+                <p style="margin: 10px 0 0 0; opacity: 0.8; font-size: 11px;">Awaiting your decision</p>
+            </div>
+
+            <!-- Accepted Applications -->
+            <div style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%); padding: 25px; border-radius: 10px; color: white;">
+                <p style="margin: 0 0 10px 0; opacity: 0.9; font-size: 14px;">Hired Candidates</p>
+                <div style="font-size: 36px; font-weight: 700;">{{ summary.accepted_applications }}</div>
+                <p style="margin: 10px 0 0 0; opacity: 0.8; font-size: 11px;">Successfully hired</p>
+            </div>
+        </div>
+
+        <!-- EMPLOYER: Candidate Analytics Charts -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 25px;">
+            <!-- Applications Received Over Time -->
+            <div style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h3 style="color: #333; margin-bottom: 20px; font-size: 18px;">📈 Applications Received</h3>
+                <div style="height: 300px; position: relative; display: flex; align-items: center; justify-content: center;">
+                    <canvas id="applicationsOverTimeChart" style="max-height: 100%; max-width: 100%;"></canvas>
+                    <div id="applicationsOverTimeNoData" style="display: none; text-align: center; color: #999;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">📊</div>
+                        <p>No application data yet. Post jobs to start receiving applications!</p>
+                    </div>
+                </div>
+                <p style="color: #666; font-size: 12px; margin-top: 15px; text-align: center;">Track applications received over time</p>
+            </div>
+
+            <!-- Application Status Distribution -->
+            <div style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h3 style="color: #333; margin-bottom: 20px; font-size: 18px;">📊 Application Status</h3>
+                <div style="height: 300px; position: relative; display: flex; align-items: center; justify-content: center;">
+                    <canvas id="applicationStatusChart" style="max-height: 100%; max-width: 100%;"></canvas>
+                    <div id="applicationStatusNoData" style="display: none; text-align: center; color: #999;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">📊</div>
+                        <p>No application data yet.</p>
+                    </div>
+                </div>
+                <p style="color: #666; font-size: 12px; margin-top: 15px; text-align: center;">Distribution of application statuses</p>
+            </div>
+
+            <!-- Candidate Growth -->
+            <div style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h3 style="color: #333; margin-bottom: 20px; font-size: 18px;">👥 Candidate Growth</h3>
+                <div style="height: 300px; position: relative; display: flex; align-items: center; justify-content: center;">
+                    <canvas id="candidatesGrowthChart" style="max-height: 100%; max-width: 100%;"></canvas>
+                    <div id="candidatesGrowthNoData" style="display: none; text-align: center; color: #999;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">👥</div>
+                        <p>No candidate registration data yet.</p>
+                    </div>
+                </div>
+                <p style="color: #666; font-size: 12px; margin-top: 15px; text-align: center;">New candidate registrations over time</p>
+            </div>
+
+            <!-- Jobs Posted -->
+            <div style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h3 style="color: #333; margin-bottom: 20px; font-size: 18px;">💼 Jobs Posted</h3>
+                <div style="height: 300px; position: relative; display: flex; align-items: center; justify-content: center;">
+                    <canvas id="jobsPostedChart" style="max-height: 100%; max-width: 100%;"></canvas>
+                    <div id="jobsPostedNoData" style="display: none; text-align: center; color: #999;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">💼</div>
+                        <p>No job posting data yet.</p>
+                    </div>
+                </div>
+                <p style="color: #666; font-size: 12px; margin-top: 15px; text-align: center;">Your job posting activity over time</p>
+            </div>
+        </div>
+        {% else %}
+        <!-- CANDIDATE: Career Progress Analytics -->
+        <!-- Summary Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 25px;">
+            <!-- Current ATS Score -->
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 25px; border-radius: 10px; color: white;">
+                <p style="margin: 0 0 10px 0; opacity: 0.9; font-size: 14px;">Current ATS Score</p>
+                <p id="atsTargetRole" style="margin: 0 0 5px 0; opacity: 0.8; font-size: 12px; display: {% if summary.target_role %}block{% else %}none{% endif %};">{% if summary.target_role %}for {{ summary.target_role }}{% endif %}</p>
+                <div style="font-size: 36px; font-weight: 700;" id="atsScoreDisplay">{% if summary.current_ats_score %}{{ summary.current_ats_score }}{% else %}--{% endif %}</div>
+                <p id="atsLastUpdated" style="margin: 10px 0 0 0; opacity: 0.8; font-size: 11px; display: {% if summary.last_updated %}block{% else %}none{% endif %};">{% if summary.last_updated %}Last updated: {{ summary.last_updated|date:"M d, Y" }}{% endif %}</p>
+            </div>
+
+            <!-- Skills Count -->
+            <div style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); padding: 25px; border-radius: 10px; color: white;">
+                <p style="margin: 0 0 10px 0; opacity: 0.9; font-size: 14px;">Recognized Skills</p>
+                <div style="font-size: 36px; font-weight: 700;">{{ summary.skills_count }}</div>
+                <p style="margin: 10px 0 0 0; opacity: 0.8; font-size: 11px;">Skills extracted from your resume</p>
+            </div>
+
+            <!-- Top Recommendation -->
+            <div style="background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%); padding: 25px; border-radius: 10px; color: white;">
+                <p style="margin: 0 0 10px 0; opacity: 0.9; font-size: 14px;">Top Recommended Role</p>
+                <div style="font-size: 24px; font-weight: 700; margin-bottom: 5px;">{% if summary.top_recommendation %}{{ summary.top_recommendation }}{% else %}--{% endif %}</div>
+                <div style="font-size: 32px; font-weight: 700;">{% if summary.top_match_score %}{{ summary.top_match_score|floatformat:0 }}%{% else %}--{% endif %}</div>
+                <p style="margin: 10px 0 0 0; opacity: 0.8; font-size: 11px;">Match score based on your skills</p>
+            </div>
+
+            <!-- Total Analyses -->
+            <div style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%); padding: 25px; border-radius: 10px; color: white;">
+                <p style="margin: 0 0 10px 0; opacity: 0.9; font-size: 14px;">Total ATS Analyses</p>
+                <div style="font-size: 36px; font-weight: 700;">{{ summary.total_analyses }}</div>
+                <p style="margin: 10px 0 0 0; opacity: 0.8; font-size: 11px;">Role analyses performed</p>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 25px;">
+            <!-- ATS Score Over Time -->
+            <div style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h3 style="color: #333; margin-bottom: 20px; font-size: 18px;">📈 ATS Score Progress</h3>
+                <div style="height: 300px; position: relative; display: flex; align-items: center; justify-content: center;">
+                    <canvas id="atsChart" style="max-height: 100%; max-width: 100%;"></canvas>
+                    <div id="atsChartNoData" style="display: none; text-align: center; color: #999;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">📊</div>
+                        <p>No ATS analysis data yet. Run your first ATS analysis to see your progress!</p>
+                    </div>
+                </div>
+                <p style="color: #666; font-size: 12px; margin-top: 15px; text-align: center;">Track how your ATS score has improved over time</p>
+            </div>
+
+            <!-- Skills Growth -->
+            <div style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h3 style="color: #333; margin-bottom: 20px; font-size: 18px;">🎯 Skills Growth</h3>
+                <div style="height: 300px; position: relative; display: flex; align-items: center; justify-content: center;">
+                    <canvas id="skillsChart" style="max-height: 100%; max-width: 100%;"></canvas>
+                    <div id="skillsChartNoData" style="display: none; text-align: center; color: #999;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">🎯</div>
+                        <p>No skills data yet. Upload and parse your resume to track your skills!</p>
+                    </div>
+                </div>
+                <p style="color: #666; font-size: 12px; margin-top: 15px; text-align: center;">Number of skills recognized from your resume</p>
+            </div>
+
+            <!-- Role Match Scores -->
+            <div style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h3 style="color: #333; margin-bottom: 20px; font-size: 18px;">💼 Role Match Scores</h3>
+                <div style="height: 300px; position: relative; display: flex; align-items: center; justify-content: center;">
+                    <canvas id="rolesChart" style="max-height: 100%; max-width: 100%;"></canvas>
+                    <div id="rolesChartNoData" style="display: none; text-align: center; color: #999;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">💼</div>
+                        <p>No recommendation data yet. Get personalized role recommendations!</p>
+                    </div>
+                </div>
+                <p style="color: #666; font-size: 12px; margin-top: 15px; text-align: center;">Your match score for recommended job roles over time</p>
+            </div>
+
+            <!-- Interview Activity -->
+            <div style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h3 style="color: #333; margin-bottom: 20px; font-size: 18px;">⚡ Career Activity</h3>
+                <div style="height: 300px; position: relative; display: flex; align-items: center; justify-content: center;">
+                    <canvas id="activityChart" style="max-height: 100%; max-width: 100%;"></canvas>
+                    <div id="activityChartNoData" style="display: none; text-align: center; color: #999;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">⚡</div>
+                        <p>No activity data yet. Start analyzing your resume and preparing for interviews!</p>
+                    </div>
+                </div>
+                <p style="color: #666; font-size: 12px; margin-top: 15px; text-align: center;">Your career development activity over time</p>
+            </div>
+        </div>
+
+        <!-- Insights Section -->
+        <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-top: 25px;">
+            <h3 style="color: #333; margin-bottom: 20px; font-size: 18px;">💡 Personalized Insights</h3>
+            <div style="display: grid; gap: 15px;">
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #667eea;">
+                    <p style="color: #555; margin: 0; font-size: 14px;">
+                        <strong>Track Your Progress:</strong> Regularly analyze your resume and update your skills to see your ATS score improve over time.
+                    </p>
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #28a745;">
+                    <p style="color: #555; margin: 0; font-size: 14px;">
+                        <strong>Build Your Skills:</strong> Focus on learning the missing skills for your target role to increase your match score.
+                    </p>
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #ffc107;">
+                    <p style="color: #555; margin: 0; font-size: 14px;">
+                        <strong>Stay Active:</strong> Regular engagement with resume updates and ATS analysis shows career development momentum.
+                    </p>
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #17a2b8;">
+                    <p style="color: #555; margin: 0; font-size: 14px;">
+                        <strong>Set Goals:</strong> Aim for an ATS score of 80+ for your target role to maximize your job search success.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}  
+{% endblock %}
+
+{% block scripts %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+(function() {
+    'use strict';
+
+    let charts = {};
+
+    // Function to fetch analytics data
+    async function fetchAnalyticsData() {
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const errorMessage = document.getElementById('errorMessage');
+        const dashboardContent = document.getElementById('dashboardContent');
+
+        // Show loading
+        loadingIndicator.style.display = 'block';
+        errorMessage.style.display = 'none';
+        dashboardContent.style.display = 'none';
+
+        try {
+            const response = await fetch('{% url "accounts:analytics_data" %}');
+
+            if (!response.ok) {
+                throw new Error('Failed to fetch analytics data');
+            }
+
+            const data = await response.json();
+
+            // Hide loading, show dashboard
+            loadingIndicator.style.display = 'none';
+            dashboardContent.style.display = 'block';
+
+            // Update summary cards and render charts
+            updateSummaryCards(data.summary);
+            renderCharts(data);
+
+        } catch (error) {
+            console.error('Error loading analytics:', error);
+            loadingIndicator.style.display = 'none';
+            errorMessage.style.display = 'block';
+            document.getElementById('errorDetails').textContent = error.message;
+        }
+    }
+
+    // Function to update summary cards
+    function updateSummaryCards(summary) {
+        if (!summary) return;
+
+        // Check if employer by looking for employer-specific chart elements
+        const isEmployer = document.getElementById('applicationsOverTimeChart') !== null;
+
+        if (isEmployer) {
+            // Employer: No dynamic updates needed for employer summary cards
+            return;
+        }
+
+        // Candidate: Update ATS Score
+        const atsScoreDiv = document.getElementById('atsScoreDisplay');
+        if (atsScoreDiv) {
+            if (summary.current_ats_score !== null && summary.current_ats_score !== undefined) {
+                atsScoreDiv.textContent = summary.current_ats_score;
+            } else {
+                atsScoreDiv.textContent = '--';
+            }
+        }
+
+        // Update target role
+        const atsTargetRole = document.getElementById('atsTargetRole');
+        if (atsTargetRole) {
+            if (summary.target_role) {
+                atsTargetRole.textContent = 'for ' + summary.target_role;
+                atsTargetRole.style.display = 'block';
+            } else {
+                atsTargetRole.style.display = 'none';
+            }
+        }
+
+        // Update last updated date
+        const atsLastUpdated = document.getElementById('atsLastUpdated');
+        if (atsLastUpdated && summary.last_updated) {
+            const date = new Date(summary.last_updated);
+            const options = { month: 'short', day: 'numeric', year: 'numeric' };
+            atsLastUpdated.textContent = 'Last updated: ' + date.toLocaleDateString('en-US', options);
+            atsLastUpdated.style.display = 'block';
+        }
+    }
+
+    // Function to render all charts
+    function renderCharts(data) {
+        // Destroy existing charts
+        Object.values(charts).forEach(chart => {
+            if (chart) chart.destroy();
+        });
+        charts = {};
+
+        // Check if employer by looking for employer-specific chart elements
+        const isEmployer = document.getElementById('applicationsOverTimeChart') !== null;
+
+        if (isEmployer) {
+            // Render employer-specific charts
+            renderEmployerCharts(data);
+        } else {
+            // Render candidate-specific charts
+            renderCandidateCharts(data);
+        }
+    }
+
+    // Function to render employer charts
+    function renderEmployerCharts(data) {
+        // Helper function to check if chart has data
+        function hasData(chartData) {
+            return chartData && chartData.labels && chartData.labels.length > 0;
+        }
+
+        // Helper function to show/hide no data message
+        function toggleNoData(chartId, hasDataFlag) {
+            const canvas = document.getElementById(chartId);
+            const noDataDiv = document.getElementById(chartId + 'NoData');
+            if (canvas && noDataDiv) {
+                if (hasDataFlag) {
+                    canvas.style.display = 'block';
+                    noDataDiv.style.display = 'none';
+                } else {
+                    canvas.style.display = 'none';
+                    noDataDiv.style.display = 'block';
+                }
+            }
+        }
+
+        // 1. Applications Over Time Chart
+        const appsHasData = hasData(data.applications_over_time);
+        toggleNoData('applicationsOverTimeChart', appsHasData);
+
+        if (appsHasData) {
+            const ctx = document.getElementById('applicationsOverTimeChart').getContext('2d');
+            charts.applications = new Chart(ctx, {
+                type: 'line',
+                data: data.applications_over_time,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'x',
+                    plugins: {
+                        legend: {
+                            display: false,
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'category',
+                            labels: data.applications_over_time.labels,
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        },
+                        y: {
+                            type: 'linear',
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Applications'
+                            },
+                            ticks: {
+                                stepSize: 1,
+                                callback: function(value) {
+                                    return Number.isInteger(value) ? value : '';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 2. Application Status Pie Chart
+        const statusHasData = hasData(data.application_status) && data.application_status.datasets[0].data.some(val => val > 0);
+        toggleNoData('applicationStatusChart', statusHasData);
+
+        if (statusHasData) {
+            const ctx = document.getElementById('applicationStatusChart').getContext('2d');
+            charts.status = new Chart(ctx, {
+                type: 'pie',
+                data: data.application_status,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'right',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    label += context.parsed;
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 3. Candidates Growth Chart
+        const candidatesHasData = hasData(data.candidates_growth);
+        toggleNoData('candidatesGrowthChart', candidatesHasData);
+
+        if (candidatesHasData) {
+            const ctx = document.getElementById('candidatesGrowthChart').getContext('2d');
+            charts.candidates = new Chart(ctx, {
+                type: 'bar',
+                data: data.candidates_growth,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'x',
+                    plugins: {
+                        legend: {
+                            display: false,
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'category',
+                            labels: data.candidates_growth.labels,
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        },
+                        y: {
+                            type: 'linear',
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'New Candidates'
+                            },
+                            ticks: {
+                                stepSize: 1,
+                                callback: function(value) {
+                                    return Number.isInteger(value) ? value : '';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 4. Jobs Posted Chart
+        const jobsHasData = hasData(data.jobs_posted);
+        toggleNoData('jobsPostedChart', jobsHasData);
+
+        if (jobsHasData) {
+            const ctx = document.getElementById('jobsPostedChart').getContext('2d');
+            charts.jobs = new Chart(ctx, {
+                type: 'line',
+                data: data.jobs_posted,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'x',
+                    plugins: {
+                        legend: {
+                            display: false,
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'category',
+                            labels: data.jobs_posted.labels,
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        },
+                        y: {
+                            type: 'linear',
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Jobs Posted'
+                            },
+                            ticks: {
+                                stepSize: 1,
+                                callback: function(value) {
+                                    return Number.isInteger(value) ? value : '';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    // Function to render candidate charts
+    function renderCandidateCharts(data) {
+        // Helper function to check if chart has data
+        function hasData(chartData) {
+            return chartData && chartData.labels && chartData.labels.length > 0;
+        }
+
+        // Helper function to show/hide no data message
+        function toggleNoData(chartId, hasDataFlag) {
+            const canvas = document.getElementById(chartId);
+            const noDataDiv = document.getElementById(chartId + 'NoData');
+            if (canvas && noDataDiv) {
+                if (hasDataFlag) {
+                    canvas.style.display = 'block';
+                    noDataDiv.style.display = 'none';
+                } else {
+                    canvas.style.display = 'none';
+                    noDataDiv.style.display = 'block';
+                }
+            }
+        }
+
+        // ATS Score Chart
+        const atsHasData = hasData(data.ats_over_time);
+        toggleNoData('atsChart', atsHasData);
+
+        if (atsHasData) {
+            const atsCtx = document.getElementById('atsChart').getContext('2d');
+            charts.ats = new Chart(atsCtx, {
+                type: 'pie',
+                data: data.ats_over_time,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'right',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    label += context.parsed + '%';
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Skills Growth Chart
+        const skillsHasData = hasData(data.skills_over_time);
+        toggleNoData('skillsChart', skillsHasData);
+
+        if (skillsHasData) {
+            const skillsCtx = document.getElementById('skillsChart').getContext('2d');
+            charts.skills = new Chart(skillsCtx, {
+                type: 'line',
+                data: data.skills_over_time,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Number of Skills'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Role Matches Chart
+        const rolesHasData = hasData(data.role_matches_over_time);
+        toggleNoData('rolesChart', rolesHasData);
+
+        if (rolesHasData) {
+            const rolesCtx = document.getElementById('rolesChart').getContext('2d');
+            charts.roles = new Chart(rolesCtx, {
+                type: 'bar',
+                data: data.role_matches_over_time,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'Match Score'
+                            }
+                        }
+                    },
+                    datasets: {
+                        bar: {
+                            backgroundColor: [
+                                'rgba(30, 64, 175, 0.8)',   // Dark blue
+                                'rgba(16, 185, 129, 0.8)',  // Dark green
+                                'rgba(245, 158, 11, 0.8)',  // Dark amber
+                                'rgba(139, 92, 246, 0.8)',  // Dark purple
+                                'rgba(236, 72, 153, 0.8)',  // Dark pink
+                                'rgba(20, 184, 166, 0.8)',  // Dark teal
+                                'rgba(249, 115, 22, 0.8)',  // Dark orange
+                                'rgba(99, 102, 241, 0.8)'   // Dark indigo
+                            ],
+                            borderColor: [
+                                'rgb(30, 64, 175)',
+                                'rgb(16, 185, 129)',
+                                'rgb(245, 158, 11)',
+                                'rgb(139, 92, 246)',
+                                'rgb(236, 72, 153)',
+                                'rgb(20, 184, 166)',
+                                'rgb(249, 115, 22)',
+                                'rgb(99, 102, 241)'
+                            ],
+                            borderWidth: 2
+                        }
+                    }
+                }
+            });
+        }
+
+        // Activity Chart
+        const activityHasData = hasData(data.interview_activity);
+        toggleNoData('activityChart', activityHasData);
+
+        if (activityHasData) {
+            const activityCtx = document.getElementById('activityChart').getContext('2d');
+            charts.activity = new Chart(activityCtx, {
+                type: 'bar',
+                data: data.interview_activity,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false,
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Activity Score'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    // Refresh button handler
+    const refreshBtn = document.getElementById('refreshBtn');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', function() {
+            refreshBtn.disabled = true;
+            refreshBtn.innerHTML = '⏳ Refreshing...';
+
+            fetchAnalyticsData().finally(() => {
+                refreshBtn.disabled = false;
+                refreshBtn.innerHTML = '🔄 Refresh Data';
+            });
+        });
+    }
+
+    // Load data on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        fetchAnalyticsData();
+    });
+
+})();
+</script>
+{% endblock %}

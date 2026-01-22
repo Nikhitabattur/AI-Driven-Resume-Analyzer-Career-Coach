@@ -1,0 +1,186 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Parsed Resume - Job Portal{% endblock %}
+
+{% block container_class %}dashboard-container{% endblock %}
+
+{% block content %}
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+        <div>
+            <h1>Parsed Resume Data</h1>
+            <p class="subtitle">View information extracted from your resume</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <a href="{% url 'accounts:profile_detail' %}" class="btn btn-secondary" style="width: auto; padding: 12px 24px;">← Back to Profile</a>
+            <form method="post" action="{% url 'accounts:refresh_parsing' %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-candidate" id="refreshBtn" style="width: auto; padding: 12px 24px;">🔄 Refresh Parsing</button>
+            </form>
+        </div>
+    </div>
+
+    {% if messages %}
+        <div id="successMessage" style="background: #d4edda; color: #155724; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #c3e6cb; display: none;">
+            {% for message in messages %}
+                {{ message }}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if parsed_resume %}
+        <!-- Personal Information -->
+        {% if parsed_resume.name or parsed_resume.email or parsed_resume.mobile %}
+        <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 25px;">
+            <h3 style="color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #667eea;">👤 Personal Information</h3>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                {% if parsed_resume.name %}
+                <div>
+                    <p style="color: #666; font-size: 13px; margin-bottom: 5px;">Name</p>
+                    <p style="color: #333; font-weight: 500; font-size: 16px;">{{ parsed_resume.name }}</p>
+                </div>
+                {% endif %}
+
+                {% if parsed_resume.email %}
+                <div>
+                    <p style="color: #666; font-size: 13px; margin-bottom: 5px;">Email</p>
+                    <p style="color: #333; font-weight: 500; font-size: 16px;">{{ parsed_resume.email }}</p>
+                </div>
+                {% endif %}
+
+                {% if parsed_resume.mobile %}
+                <div>
+                    <p style="color: #666; font-size: 13px; margin-bottom: 5px;">Mobile</p>
+                    <p style="color: #333; font-weight: 500; font-size: 16px;">{{ parsed_resume.mobile }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <p style="color: #999; font-size: 12px; margin-top: 15px; margin-bottom: 0;">Last parsed: {{ parsed_resume.updated_at|date:"F d, Y - H:i" }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Skills -->
+        {% if parsed_resume.skills %}
+        <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 25px;">
+            <h3 style="color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #667eea;">🎯 Skills</h3>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                {% for skill in parsed_resume.skills %}
+                <span style="background: #e3f2fd; color: #1976d2; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 500;">{{ skill }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Education -->
+        {% if parsed_resume.education %}
+        <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 25px;">
+            <h3 style="color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #667eea;">🎓 Education</h3>
+
+            <div style="display: grid; gap: 20px;">
+                {% for edu in parsed_resume.education %}
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 4px solid #667eea;">
+                    {% if edu.degree %}
+                    <h4 style="color: #333; margin-bottom: 8px; font-size: 16px;">{{ edu.degree }}</h4>
+                    {% endif %}
+                    {% if edu.institution %}
+                    <p style="color: #667eea; font-weight: 600; margin-bottom: 5px;">{{ edu.institution }}</p>
+                    {% endif %}
+                    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                        {% if edu.year %}
+                        <p style="color: #666; font-size: 13px;">📅 Year: {{ edu.year }}</p>
+                        {% endif %}
+                        {% if edu.field %}
+                        <p style="color: #666; font-size: 13px;">📚 Field: {{ edu.field }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Experience -->
+        {% if parsed_resume.experience %}
+        <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 25px;">
+            <h3 style="color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #667eea;">💼 Work Experience</h3>
+
+            <div style="display: grid; gap: 20px;">
+                {% for exp in parsed_resume.experience %}
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 4px solid #28a745;">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
+                        {% if exp.role %}
+                        <h4 style="color: #333; margin-bottom: 5px; font-size: 16px;">{{ exp.role }}</h4>
+                        {% endif %}
+                        {% if exp.duration %}
+                        <span style="background: #e8f5e9; color: #2e7d32; padding: 4px 12px; border-radius: 15px; font-size: 12px; font-weight: 600;">{{ exp.duration }}</span>
+                        {% endif %}
+                    </div>
+                    {% if exp.company %}
+                    <p style="color: #667eea; font-weight: 600; margin-bottom: 10px;">{{ exp.company }}</p>
+                    {% endif %}
+                    {% if exp.description %}
+                    <p style="color: #666; font-size: 14px; margin: 0; white-space: pre-wrap;">{{ exp.description }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Raw Data Toggle (Optional) -->
+        <details style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            <summary style="cursor: pointer; color: #666; font-weight: 600;">View Raw Parsed Data (JSON)</summary>
+            <pre style="background: #f8f9fa; padding: 15px; border-radius: 5px; overflow-x: auto; margin-top: 15px; font-size: 12px; color: #333;">{{ parsed_resume.raw_data|pprint }}</pre>
+        </details>
+
+    {% else %}
+
+        <!-- No Parsed Data -->
+        <div style="background: #fff3cd; padding: 40px; border-radius: 10px; text-align: center; border-left: 4px solid #ffc107;">
+            <div style="font-size: 48px; margin-bottom: 20px;">📄</div>
+            <h3 style="color: #856404; margin-bottom: 10px;">No Parsed Resume Data</h3>
+            <p style="color: #856404; margin-bottom: 20px;">{% if profile and profile.resume %}Your resume hasn't been parsed yet.{% else %}You haven't uploaded a resume yet.{% endif %}</p>
+
+            {% if profile and profile.resume %}
+                <p style="color: #856404; margin-bottom: 20px;">Click the "Refresh Parsing" button above to extract data from your resume.</p>
+            {% else %}
+                <a href="{% url 'accounts:profile_edit' %}" class="btn btn-candidate" style="display: inline-block; width: auto; padding: 12px 24px;">Upload Resume</a>
+            {% endif %}
+        </div>
+
+    {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    'use strict';
+
+    // Show success message if it exists
+    const successMessage = document.getElementById('successMessage');
+    const messages = document.querySelectorAll('.messages');
+    if (successMessage && messages.length > 0) {
+        successMessage.style.display = 'block';
+        setTimeout(function() {
+            successMessage.style.display = 'none';
+        }, 5000);
+    }
+
+    // Handle form submission for refresh parsing
+    const refreshForm = document.querySelector('form[action*="refresh"]');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    if (refreshForm && refreshBtn) {
+        refreshForm.addEventListener('submit', function() {
+            // Show loading state when form submits
+            refreshBtn.disabled = true;
+            refreshBtn.innerHTML = '⏳ Parsing...';
+            refreshBtn.style.opacity = '0.6';
+        });
+    }
+
+})();
+</script>
+{% endblock %}

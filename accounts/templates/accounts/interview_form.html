@@ -1,0 +1,181 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Generate Interview Questions - Job Portal{% endblock %}
+
+{% block container_class %}dashboard-container{% endblock %}
+
+{% block content %}
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+        <div>
+            <h1>🎯 Generate Interview Questions</h1>
+            <p class="subtitle">Practice for your next job interview</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <a href="{% url 'accounts:my_interview_questions' %}" class="btn btn-secondary" style="width: auto; padding: 12px 24px;">📋 My Questions</a>
+            <a href="{% url 'accounts:profile_detail' %}" class="btn btn-secondary" style="width: auto; padding: 12px 24px;">← Back to Profile</a>
+        </div>
+    </div>
+
+    <!-- Info Box -->
+    <div style="background: #e3f2fd; padding: 20px; border-radius: 8px; margin-bottom: 25px; border-left: 4px solid #2196F3;">
+        <h3 style="color: #1565C0; margin-bottom: 10px; font-size: 16px;">ℹ️ How it works</h3>
+        <p style="color: #424242; margin: 0; font-size: 14px;">
+            Select your target role, question type, and difficulty level to generate personalized interview questions.
+            Questions are based on industry standards and will help you prepare for real interviews.
+        </p>
+    </div>
+
+    {% if default_skills %}
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+        <h3 style="color: #333; margin-bottom: 10px; font-size: 16px;">💼 Your Skills from Resume</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            {% for skill in default_skills %}
+            <span style="background: #e3f2fd; color: #1976d2; padding: 6px 14px; border-radius: 15px; font-size: 13px; font-weight: 500;">{{ skill }}</span>
+            {% endfor %}
+        </div>
+        <p style="color: #666; font-size: 12px; margin-top: 10px; margin-bottom: 0;">
+            These skills will be used to customize your interview questions.
+        </p>
+    </div>
+    {% endif %}
+
+    <!-- Generation Form -->
+    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 25px;">
+        <form method="post" id="interviewForm">
+            {% csrf_token %}
+
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; color: #333; font-weight: 600; margin-bottom: 10px; font-size: 15px;">
+                    🎯 Target Role *
+                </label>
+                <input
+                    type="text"
+                    name="role_title"
+                    id="role_title"
+                    value="{{ default_role }}"
+                    placeholder="e.g., Backend Engineer, Data Scientist, Frontend Developer"
+                    required
+                    style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; background: white;"
+                    list="roleSuggestions"
+                >
+                <datalist id="roleSuggestions">
+                    <option value="Backend Engineer">
+                    <option value="Frontend Engineer">
+                    <option value="Full Stack Developer">
+                    <option value="Data Scientist">
+                    <option value="DevOps Engineer">
+                    <option value="Machine Learning Engineer">
+                    <option value="Product Manager">
+                </datalist>
+                <p style="color: #666; font-size: 13px; margin-top: 8px; margin-bottom: 0;">
+                    Enter the job role you're preparing for
+                </p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 25px;">
+                <div>
+                    <label style="display: block; color: #333; font-weight: 600; margin-bottom: 10px; font-size: 15px;">
+                        📝 Question Type *
+                    </label>
+                    <select
+                        name="question_type"
+                        id="question_type"
+                        required
+                        style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; background: white; cursor: pointer;"
+                    >
+                        <option value="mixed" selected>Mixed (Technical + Behavioral)</option>
+                        <option value="technical">Technical Questions Only</option>
+                        <option value="behavioral">Behavioral Questions Only</option>
+                    </select>
+                    <p style="color: #666; font-size: 13px; margin-top: 8px; margin-bottom: 0;">
+                        Choose what type of questions to generate
+                    </p>
+                </div>
+
+                <div>
+                    <label style="display: block; color: #333; font-weight: 600; margin-bottom: 10px; font-size: 15px;">
+                        📊 Difficulty Level *
+                    </label>
+                    <select
+                        name="difficulty"
+                        id="difficulty"
+                        required
+                        style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; background: white; cursor: pointer;"
+                    >
+                        <option value="mixed" selected>Mixed Difficulty</option>
+                        <option value="easy">Easy</option>
+                        <option value="medium">Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                    <p style="color: #666; font-size: 13px; margin-top: 8px; margin-bottom: 0;">
+                        Select difficulty level
+                    </p>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button
+                    type="submit"
+                    id="generateBtn"
+                    class="btn btn-candidate"
+                    style="padding: 14px 40px; font-size: 16px; border-radius: 8px;"
+                >
+                    ✨ Generate Questions
+                </button>
+            </div>
+        </form>
+    </div>
+
+    {% if not has_resume %}
+    <div style="background: #fff3cd; padding: 20px; border-radius: 8px; text-align: center; border-left: 4px solid #ffc107;">
+        <p style="color: #856404; margin: 0;">
+            <strong>💡 Tip:</strong> <a href="{% url 'accounts:profile_edit' %}" style="color: #856404; text-decoration: underline;">Upload your resume</a> to get personalized questions based on your skills!
+        </p>
+    </div>
+    {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    'use strict';
+
+    const interviewForm = document.getElementById('interviewForm');
+    const generateBtn = document.getElementById('generateBtn');
+
+    if (interviewForm && generateBtn) {
+        interviewForm.addEventListener('submit', function(e) {
+            // Validate form before submission
+            const roleTitle = document.getElementById('role_title').value.trim();
+            const questionType = document.getElementById('question_type').value;
+            const difficulty = document.getElementById('difficulty').value;
+
+            if (!roleTitle) {
+                e.preventDefault();
+                alert('Please enter a target role.');
+                return false;
+            }
+
+            if (!questionType) {
+                e.preventDefault();
+                alert('Please select a question type.');
+                return false;
+            }
+
+            if (!difficulty) {
+                e.preventDefault();
+                alert('Please select a difficulty level.');
+                return false;
+            }
+
+            // Show loading state
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '⏳ Generating...';
+            generateBtn.style.opacity = '0.6';
+            // Let form submit naturally
+        });
+    }
+
+})();
+</script>
+{% endblock %}

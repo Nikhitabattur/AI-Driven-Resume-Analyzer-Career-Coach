@@ -1,0 +1,38 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Apply for {{ job.title }} - Job Portal{% endblock %}
+
+{% block container_class %}dashboard-container{% endblock %}
+
+{% block content %}
+    <a href="{% url 'accounts:job_detail' job.id %}" style="color: #667eea; text-decoration: none; font-weight: 600; margin-bottom: 20px; display: inline-block;">← Back to Job Details</a>
+
+    <h1>Apply for {{ job.title }}</h1>
+    <p class="subtitle">at {{ job.company_name }}</p>
+
+    <div class="user-info-card" style="margin-bottom: 25px;">
+        <h3 style="margin-bottom: 15px; color: #333;">Position Summary</h3>
+        <p style="color: #666;"><strong>Location:</strong> {{ job.location }}</p>
+        {% if job.salary_min %}
+        <p style="color: #666;"><strong>Salary:</strong> ${{ job.salary_min }}{% if job.salary_max %} - ${{ job.salary_max }}{% endif %}</p>
+        {% endif %}
+    </div>
+
+    <form method="post" enctype="multipart/form-data" style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        {% csrf_token %}
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">Resume *</label>
+            <p style="color: #666; font-size: 14px; margin-bottom: 10px;">Upload your resume (PDF, DOC, or DOCX format).</p>
+            {{ form.resume }}
+            {% if form.resume.errors %}
+                <div style="color: #dc3545; font-size: 13px; margin-top: 5px;">{{ form.resume.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div style="display: flex; gap: 15px;">
+            <button type="submit" class="btn btn-candidate">Submit Application</button>
+            <a href="{% url 'accounts:job_detail' job.id %}" class="btn btn-secondary" style="width: auto;">Cancel</a>
+        </div>
+    </form>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}View Applications - Job Portal{% endblock %}
+
+{% block container_class %}dashboard-container{% endblock %}
+
+{% block content %}
+    <h1>Job Applications</h1>
+    <p class="subtitle">Review applications for your job postings</p>
+
+    {% if applications %}
+        <div style="display: grid; gap: 20px;">
+            {% for application in applications %}
+                <div style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #28a745;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 15px; margin-bottom: 15px;">
+                        <div style="flex: 1;">
+                            <h3 style="color: #333; margin-bottom: 5px;">{{ application.job.title }}</h3>
+                            <p style="color: #667eea; font-weight: 600; margin-bottom: 5px;">Candidate: {{ application.candidate.username }}</p>
+                            <p style="color: #666; font-size: 13px;">{{ application.candidate.email }}</p>
+                        </div>
+                        <span class="role-badge role-employer" style="font-size: 11px; padding: 4px 12px;">{{ application.status|title }}</span>
+                    </div>
+                    {% if application.resume %}
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                        <p style="color: #666; font-size: 14px; margin: 0;"><strong>Resume:</strong></p>
+                        <a href="{{ application.resume.url }}" target="_blank" style="display: inline-block; margin-top: 8px; padding: 8px 16px; background: #007bff; color: white; text-decoration: none; border-radius: 5px; font-size: 14px;">📄 Download Resume</a>
+                    </div>
+                    {% endif %}
+                    <p style="color: #666; font-size: 13px; margin: 0;">📅 Applied on {{ application.applied_at|date:"F d, Y - H:i" }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 60px 40px; background: #f8f9fa; border-radius: 10px;">
+            <div style="font-size: 48px; margin-bottom: 20px;">📭</div>
+            <h3 style="color: #333; margin-bottom: 10px;">No Applications Yet</h3>
+            <p style="color: #666; margin-bottom: 20px;">You haven't received any applications for your job postings yet.</p>
+            <a href="{% url 'accounts:create_job' %}" class="btn btn-employer" style="width: auto; display: inline-block;">Post a Job</a>
+        </div>
+    {% endif %}
+{% endblock %}

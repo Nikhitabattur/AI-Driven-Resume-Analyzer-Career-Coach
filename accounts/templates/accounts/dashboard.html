@@ -1,0 +1,160 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Dashboard - {% endblock %}
+
+{% block container_class %}dashboard-container{% endblock %}
+
+{% block content %}
+    {% if is_employer %}
+        <h1>Employer Dashboard</h1>
+    {% elif is_candidate %}
+        <h1>Candidate Dashboard</h1>
+    {% else %}
+        <h1>Dashboard</h1>
+    {% endif %}
+
+    <p class="subtitle">Welcome back, {{ user.username }}!</p>
+
+    <!-- User Information Card -->
+    <div class="user-info-card">
+        <div class="user-info-row">
+            <span class="user-info-label">Username</span>
+            <span class="user-info-value">{{ user.username }}</span>
+        </div>
+        <div class="user-info-row">
+            <span class="user-info-label">Email</span>
+            <span class="user-info-value">{{ user.email|default:"Not provided" }}</span>
+        </div>
+        <div class="user-info-row">
+            <span class="user-info-label">Full Name</span>
+            <span class="user-info-value">
+                {% if user.first_name or user.last_name %}
+                    {{ user.first_name }} {{ user.last_name }}
+                {% else %}
+                    Not provided
+                {% endif %}
+            </span>
+        </div>
+        <div class="user-info-row">
+            <span class="user-info-label">Role</span>
+            <span class="user-info-value">
+                <span class="role-badge {% if is_employer %}role-employer{% elif is_candidate %}role-candidate{% endif %}">
+                    {% if is_employer %}Employer{% elif is_candidate %}Candidate{% else %}{{ user.role|title }}{% endif %}
+                </span>
+            </span>
+        </div>
+        <div class="user-info-row">
+            <span class="user-info-label">Account Status</span>
+            <span class="user-info-value" style="color: #28a745; font-weight: 600;">Active</span>
+        </div>
+    </div>
+
+    <!-- Role-specific Welcome Section -->
+    <div class="dashboard-content">
+        {% if is_employer %}
+            <div class="dashboard-welcome">Welcome, Employer!</div>
+            <p class="dashboard-description">
+                You can now post jobs, manage job listings, and review candidate applications.
+                Start building your team today!
+            </p>
+            <div class="dashboard-status status-employer">
+                Your employer account is active and ready to use.
+            </div>
+        {% elif is_candidate %}
+            <div class="dashboard-welcome">Welcome, Candidate!</div>
+            <p class="dashboard-description">
+                You can now browse job listings, apply to positions, and track your applications.
+                Your next career opportunity awaits!
+            </p>
+            <div class="dashboard-status status-candidate">
+                Your candidate account is active and ready to use.
+            </div>
+        {% else %}
+            <div class="dashboard-welcome">Welcome, {{ user.username }}!</div>
+            <p class="dashboard-description">
+                Your account role is: {{ user.role|title }}
+            </p>
+        {% endif %}
+    </div>
+
+    <!-- Toggle Profile Details Button -->
+    <button type="button" class="btn btn-toggle" id="toggleProfileBtn">Show Profile Details</button>
+
+    <!-- Expandable Profile Details -->
+    <div class="profile-details" id="profileDetails">
+        <h3 style="margin-bottom: 20px; color: #333;">Complete Profile Information</h3>
+
+        <div class="profile-detail-item">
+            <span class="profile-label">Username</span>
+            <span class="profile-value">{{ user.username }}</span>
+        </div>
+        <div class="profile-detail-item">
+            <span class="profile-label">Email</span>
+            <span class="profile-value">{{ user.email|default:"Not provided" }}</span>
+        </div>
+        <div class="profile-detail-item">
+            <span class="profile-label">First Name</span>
+            <span class="profile-value">{{ user.first_name|default:"Not provided" }}</span>
+        </div>
+        <div class="profile-detail-item">
+            <span class="profile-label">Last Name</span>
+            <span class="profile-value">{{ user.last_name|default:"Not provided" }}</span>
+        </div>
+        <div class="profile-detail-item">
+            <span class="profile-label">Role</span>
+            <span class="profile-value">
+                {% if is_employer %}Employer{% elif is_candidate %}Candidate{% else %}{{ user.role|title }}{% endif %}
+            </span>
+        </div>
+        <div class="profile-detail-item">
+            <span class="profile-label">Account Active</span>
+            <span class="profile-value">{% if user.is_active %}Yes{% else %}No{% endif %}</span>
+        </div>
+        <div class="profile-detail-item">
+            <span class="profile-label">Staff Status</span>
+            <span class="profile-value">{% if user.is_staff %}Yes{% else %}No{% endif %}</span>
+        </div>
+        <div class="profile-detail-item">
+            <span class="profile-label">Date Joined</span>
+            <span class="profile-value">{{ user.date_joined|date:"F d, Y" }}</span>
+        </div>
+        <div class="profile-detail-item">
+            <span class="profile-label">Last Login</span>
+            <span class="profile-value">{{ user.last_login|date:"F d, Y - H:i" }}</span>
+        </div>
+    </div>
+
+    <!-- Logout Button -->
+    <div style="margin-top: 25px;">
+        <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary">Logout</button>
+        </form>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    'use strict';
+
+    const toggleBtn = document.getElementById('toggleProfileBtn');
+    const profileDetails = document.getElementById('profileDetails');
+    let isExpanded = false;
+
+    // Toggle profile details visibility
+    toggleBtn.addEventListener('click', function() {
+        isExpanded = !isExpanded;
+
+        if (isExpanded) {
+            profileDetails.classList.add('expanded');
+            toggleBtn.textContent = 'Show Less';
+        } else {
+            profileDetails.classList.remove('expanded');
+            toggleBtn.textContent = 'Show Profile Details';
+        }
+    });
+
+})();
+</script>
+{% endblock %}

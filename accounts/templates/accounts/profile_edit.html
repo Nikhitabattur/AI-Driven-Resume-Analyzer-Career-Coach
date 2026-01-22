@@ -1,0 +1,174 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Edit Profile - Job Portal{% endblock %}
+
+{% block container_class %}dashboard-container{% endblock %}
+
+{% block content %}
+    <a href="{% url 'accounts:profile_detail' %}" style="color: #667eea; text-decoration: none; font-weight: 600; margin-bottom: 20px; display: inline-block;">← Back to My Profile</a>
+
+    <h1>Edit Your Profile</h1>
+    <p class="subtitle">Update your personal information and upload your resume</p>
+
+    <div id="successMessage" style="display: none; background: #d4edda; color: #155724; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #c3e6cb;">
+        ✓ Profile updated successfully!
+    </div>
+
+    <form method="post" enctype="multipart/form-data" id="profileForm" style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        {% csrf_token %}
+
+        <!-- Personal Information Section -->
+        <div style="margin-bottom: 30px;">
+            <h3 style="color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #667eea;">Personal Information</h3>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">Phone Number</label>
+                    {{ form.phone }}
+                    {% if form.phone.errors %}
+                        <div style="color: #dc3545; font-size: 13px; margin-top: 5px;">{{ form.phone.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">Location</label>
+                    {{ form.location }}
+                    {% if form.location.errors %}
+                        <div style="color: #dc3545; font-size: 13px; margin-top: 5px;">{{ form.location.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Professional Information Section -->
+        <div style="margin-bottom: 30px;">
+            <h3 style="color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #667eea;">Professional Information</h3>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">Current Role</label>
+                    {{ form.current_role }}
+                    {% if form.current_role.errors %}
+                        <div style="color: #dc3545; font-size: 13px; margin-top: 5px;">{{ form.current_role.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">Target Role</label>
+                    {{ form.target_role }}
+                    {% if form.target_role.errors %}
+                        <div style="color: #dc3545; font-size: 13px; margin-top: 5px;">{{ form.target_role.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">Years of Experience</label>
+                    {{ form.years_of_experience }}
+                    {% if form.years_of_experience.errors %}
+                        <div style="color: #dc3545; font-size: 13px; margin-top: 5px;">{{ form.years_of_experience.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Social Links Section -->
+        <div style="margin-bottom: 30px;">
+            <h3 style="color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #667eea;">Social Links</h3>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">LinkedIn Profile URL</label>
+                    {{ form.linkedin_url }}
+                    {% if form.linkedin_url.errors %}
+                        <div style="color: #dc3545; font-size: 13px; margin-top: 5px;">{{ form.linkedin_url.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">GitHub Profile URL</label>
+                    {{ form.github_url }}
+                    {% if form.github_url.errors %}
+                        <div style="color: #dc3545; font-size: 13px; margin-top: 5px;">{{ form.github_url.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Resume Upload Section -->
+        <div style="margin-bottom: 30px;">
+            <h3 style="color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #667eea;">Resume</h3>
+
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">Upload Resume</label>
+                <p style="color: #666; font-size: 14px; margin-bottom: 10px;">Upload your resume in PDF or DOCX format (Max 5MB).</p>
+                {{ form.resume }}
+                {% if profile.resume %}
+                    <p style="color: #28a745; font-size: 13px; margin-top: 5px;">✓ Current resume: <a href="{{ profile.resume.url }}" target="_blank" style="color: #007bff;">{{ profile.resume.name|slice:"-20:" }}</a></p>
+                {% endif %}
+                {% if form.resume.errors %}
+                    <div style="color: #dc3545; font-size: 13px; margin-top: 5px;">{{ form.resume.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div style="display: flex; gap: 15px;">
+            <button type="submit" class="btn btn-candidate" id="submitBtn">Save Changes</button>
+            <a href="{% url 'accounts:profile_detail' %}" class="btn btn-secondary" style="width: auto;">Cancel</a>
+        </div>
+    </form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    'use strict';
+
+    const form = document.getElementById('profileForm');
+    const successMessage = document.getElementById('successMessage');
+    const submitBtn = document.getElementById('submitBtn');
+    let formChanged = false;
+
+    // Track form changes
+    form.addEventListener('input', function() {
+        formChanged = true;
+    });
+
+    form.addEventListener('change', function() {
+        formChanged = true;
+    });
+
+    // Warn before leaving with unsaved changes
+    window.addEventListener('beforeunload', function(e) {
+        if (formChanged) {
+            e.preventDefault();
+            e.returnValue = '';
+            return '';
+        }
+    });
+
+    // Handle form submission
+    form.addEventListener('submit', function(e) {
+        formChanged = false;
+
+        // Show loading state
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Saving...';
+        submitBtn.style.opacity = '0.6';
+    });
+
+    // Show success message if Django messages exist
+    {% if messages %}
+        {% for message in messages %}
+            {% if message.level == DEFAULT_MESSAGE_LEVELS.SUCCESS %}
+                successMessage.style.display = 'block';
+                setTimeout(function() {
+                    successMessage.style.display = 'none';
+                }, 5000);
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+})();
+</script>
+{% endblock %}
